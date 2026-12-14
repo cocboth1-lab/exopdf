@@ -559,6 +559,8 @@ fun PasswordDialog(title: String, body: String, confirm: String, onDone: (String
 private fun SettingsSheet(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val store = Store.get(ctx)
+    var notices by remember { mutableStateOf(false) }
+    if (notices) NoticesDialog { notices = false }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Exo.Paper) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
             Text("Settings", style = ExoType.title, color = Exo.Ink)
@@ -608,11 +610,28 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Built with PdfBox-Android (Apache 2.0). Icons by Phosphor (MIT). Interface type Schibsted Grotesk (SIL Open Font License).",
+                "Built with PdfBox-Android, Jetpack Compose, Kotlin (Apache 2.0) and Google ML Kit. Icons by Phosphor (MIT). Interface type Schibsted Grotesk (SIL Open Font License).",
                 style = ExoType.small, color = Exo.Mist,
             )
+            Text("Open-source licences", style = ExoType.bodyStrong.copy(fontSize = ExoType.small.fontSize), color = Exo.Cobalt,
+                modifier = Modifier.clickable { notices = true }.padding(vertical = 4.dp))
         }
     }
+}
+
+@Composable
+private fun NoticesDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val text = remember { runCatching { ctx.assets.open("open_source_notices.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Exo.Paper,
+        title = { Text("Open-source licences", style = ExoType.title) },
+        text = {
+            Text(text, style = ExoType.small, color = Exo.Ink2, modifier = Modifier.verticalScroll(rememberScrollState()))
+        },
+        confirmButton = { TextButton(onDismiss) { Text("Close", color = Exo.Cobalt) } },
+    )
 }
 
 fun shareFile(ctx: android.content.Context, file: java.io.File) {

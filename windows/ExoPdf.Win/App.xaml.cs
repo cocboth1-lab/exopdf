@@ -11,7 +11,7 @@ public partial class App : Application
     public static MainWindow? Main { get; private set; }
 
     /// Shown in Settings and the window. Bump with every build; "b" while in public beta.
-    public const string Version = "0.6.2b";
+    public const string Version = "0.6.3b";
 
     public App()
     {

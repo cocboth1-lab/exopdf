@@ -14,8 +14,8 @@ android {
         applicationId = "app.exopdf"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.0.10b"
+        versionCode = 11
+        versionName = "0.0.11b"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

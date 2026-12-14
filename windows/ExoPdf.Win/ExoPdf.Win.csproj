@@ -13,7 +13,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.6.2</Version><InformationalVersion>0.6.2b</InformationalVersion><ApplicationIcon>Assets\ExoPdf.ico</ApplicationIcon><Product>ExoPdf</Product><Company>Shanif</Company><ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.6.3</Version><InformationalVersion>0.6.3b</InformationalVersion><ApplicationIcon>Assets\ExoPdf.ico</ApplicationIcon><Product>ExoPdf</Product><Company>Shanif</Company><ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="bblanchon.PDFium.Win32" Version="161.0.8206" />
