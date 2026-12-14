@@ -1,10 +1,12 @@
 #!/bin/bash
 # Takes App Store-size screenshots in the simulators: iPhone 6.9", iPad 13" and iPhone Duo.
-#   ios/tools/screenshots.sh <path to ExoPdf.app (simulator build)> <output folder>
+#   ios/tools/screenshots.sh <ExoPdf.app (simulator build)> <output folder> "Device name=slug" ...
+# SIM_RUNTIME picks the iOS version, for example iOS-26-5.
 set -euo pipefail
 APP="$1"
 OUT="$2"
-RUNTIME="${SIM_RUNTIME:-iOS-27-2}"
+shift 2
+RUNTIME="${SIM_RUNTIME:-iOS-26-5}"
 mkdir -p "$OUT"
 
 udid_for() {
@@ -42,7 +44,7 @@ shoot() {
   xcrun simctl shutdown "$udid" || true
 }
 
-shoot "iPhone 18 Pro Max" iphone
-shoot "iPad Pro 13-inch (M5)" ipad
-shoot "iPhone Duo" duo
+for pair in "$@"; do
+  shoot "${pair%%=*}" "${pair##*=}"
+done
 ls -la "$OUT"

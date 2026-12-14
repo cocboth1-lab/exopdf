@@ -19,9 +19,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: xcode-27
+    # The Xcode 27 Macs (runs-on: xcode-27, Xcode_27.2, iOS-27-2, "iPhone Duo=duo") never picked up our
+    # jobs in Dec 2026, so builds use the regular macOS 26 Mac for now. Switch these four back later:
+    # App Store builds for the iPhone Duo need the iOS 27.1 SDK.
+    runs-on: macos-26
     timeout-minutes: 60
     env:
+      XCODE: Xcode_26.6
+      SIM_RUNTIME: iOS-26-5
+      SIM_DEVICES: "iPhone 17 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPad mini (A17 Pro)=ipad-mini"
       HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +35,7 @@ jobs:
       - name: Xcode and project
         working-directory: ios
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sudo xcode-select -s "/Applications/$XCODE.app"
           xcodebuild -version
           brew install xcodegen
           xcodegen generate
@@ -46,7 +52,8 @@ jobs:
       - name: Screenshots (iPhone, iPad, iPhone Duo)
         run: |
           xcrun simctl help | grep -iE 'fold|posture|hinge' || true
-          bash ios/tools/screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/ExoPdf.app screenshots
+          IFS='|' read -ra devices <<< "$SIM_DEVICES"
+          bash ios/tools/screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/ExoPdf.app screenshots "${devices[@]}"
 
       - uses: actions/upload-artifact@v4
         if: always()
