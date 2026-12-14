@@ -596,6 +596,16 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Exo.Line)
             Text("ExoPdf v${app.exopdf.BuildConfig.VERSION_NAME} public beta", style = ExoType.bodyStrong, color = Exo.Ink)
             Text("Developed by Shanif", style = ExoType.small, color = Exo.Ink2)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                listOf("Privacy policy" to "https://github.com/cocboth1-lab/exopdf/blob/main/PRIVACY.md",
+                    "Source and help" to "https://github.com/cocboth1-lab/exopdf").forEach { (label, url) ->
+                    Text(label, style = ExoType.bodyStrong.copy(fontSize = ExoType.small.fontSize), color = Exo.Cobalt,
+                        modifier = Modifier.clickable {
+                            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        }.padding(vertical = 4.dp))
+                }
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 "Built with PdfBox-Android (Apache 2.0). Icons by Phosphor (MIT). Interface type Schibsted Grotesk (SIL Open Font License).",

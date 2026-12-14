@@ -19,7 +19,7 @@
 
 Most free PDF apps let you scribble on top of a page. ExoPdf lets you **tap the words and type**: the original text changes in its own font, paragraphs rewrap, and the file stays a real, searchable PDF. Everything else you'd expect from a full editor is here too: comments, forms, signatures, page tools, and conversions to Word and Excel.
 
-ExoPdf is in **public beta**. Android 0.0.9b · Windows 0.6.2b.
+ExoPdf is in **public beta**. Android 0.0.10b · Windows 0.6.2b.
 
 ## Download
 
