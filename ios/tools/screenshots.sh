@@ -1,0 +1,48 @@
+#!/bin/bash
+# Takes App Store-size screenshots in the simulators: iPhone 6.9", iPad 13" and iPhone Duo.
+#   ios/tools/screenshots.sh <path to ExoPdf.app (simulator build)> <output folder>
+set -euo pipefail
+APP="$1"
+OUT="$2"
+RUNTIME="${SIM_RUNTIME:-iOS-27-2}"
+mkdir -p "$OUT"
+
+udid_for() {
+  xcrun simctl list devices available --json | python3 -c '
+import json, sys
+name, runtime = sys.argv[1], sys.argv[2]
+devices = json.load(sys.stdin)["devices"]
+print(next(d["udid"] for key, group in devices.items() if key.endswith(runtime) for d in group if d["name"] == name))
+' "$1" "$RUNTIME"
+}
+
+shoot() {
+  local name="$1" slug="$2" udid
+  udid="$(udid_for "$name")"
+  echo "== $name ($udid)"
+  xcrun simctl boot "$udid" 2>/dev/null || true
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+  xcrun simctl install "$udid" "$APP"
+  for screen in home reader; do
+    xcrun simctl terminate "$udid" app.exopdf 2>/dev/null || true
+    xcrun simctl launch "$udid" app.exopdf -ExoDemo YES -ExoScreen "$screen" >/dev/null
+    sleep 8
+    xcrun simctl io "$udid" screenshot "$OUT/$slug-$screen.png" >/dev/null
+  done
+  # Night palette too, on the iPhone only.
+  if [ "$slug" = "iphone" ]; then
+    xcrun simctl ui "$udid" appearance dark || true
+    xcrun simctl terminate "$udid" app.exopdf 2>/dev/null || true
+    xcrun simctl launch "$udid" app.exopdf -ExoDemo YES -ExoScreen home >/dev/null
+    sleep 6
+    xcrun simctl io "$udid" screenshot "$OUT/$slug-home-dark.png" >/dev/null
+    xcrun simctl ui "$udid" appearance light || true
+  fi
+  xcrun simctl shutdown "$udid" || true
+}
+
+shoot "iPhone 18 Pro Max" iphone
+shoot "iPad Pro 13-inch (M5)" ipad
+shoot "iPhone Duo" duo
+ls -la "$OUT"
