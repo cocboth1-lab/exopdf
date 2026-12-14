@@ -11,6 +11,7 @@
   <a href="https://github.com/cocboth1-lab/exopdf/releases">Download</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
+  <a href="#become-a-tester">Become a tester</a> ·
   <a href="#build-it-yourself">Build</a> ·
   <a href="PRIVACY.md">Privacy</a>
 </p>
@@ -29,6 +30,16 @@ ExoPdf is in **public beta**. Android 0.0.10b · Windows 0.6.2b.
 | **Windows** | `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
 
 The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.
+
+## Become a tester
+
+ExoPdf is in a closed test on Google Play, and Google needs testers before it can go public. If you have an Android phone or tablet, you can help:
+
+1. Join the [ExoPdf Testers](https://groups.google.com/g/exopdf-testers) group with the Google account you use on Play. It takes one click, and you won't get emails.
+2. Open the Play test link (coming soon, once Google approves the test) and tap **Become a tester**.
+3. Install ExoPdf from Play and keep it for 14 days. Using it now and then and [reporting anything odd](https://github.com/cocboth1-lab/exopdf/issues) helps a lot.
+
+You can leave the test at any time from the same link.
 
 ## Screenshots
 
