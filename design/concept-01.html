@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExoPdf v0.0.1a, concept 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+:root{
+  --porcelain:#EEF1F6;
+  --paper:#FFFFFF;
+  --ink:#1B2236;
+  --ink-2:#4A536B;
+  --mist:#8A93AB;
+  --line:#DCE1EA;
+  --cobalt:#3346F0;
+  --cobalt-soft:#E3E7FF;
+  --bench:#262C3F;
+  --bench-2:#31384E;
+  --bench-3:#3E4660;
+  --bench-text:#E6E9F2;
+  --marker:#FFD84A;
+  --danger:#E5484D;
+  --ui:'Schibsted Grotesk', system-ui, sans-serif;
+  --doc:'Source Serif 4', Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:#D5DBE6;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px;border-radius:8px}
+.ph,.ph-fill,.ph-bold{line-height:1}
+
+/* ---------- presentation wrapper ---------- */
+.intro{max-width:1240px;margin:0 auto;padding:56px 32px 24px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.intro .mark{width:64px;height:64px}
+.intro h1{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.intro h1 small{font-size:18px;font-weight:600;color:var(--ink-2);letter-spacing:0;margin-left:10px}
+.intro p{margin-top:14px;max-width:62ch;font-size:16px;line-height:1.55;color:var(--ink-2)}
+.stage{display:flex;gap:40px;padding:32px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:100%}
+.stage::after{content:"";flex:0 0 1px}
+.shot{flex:0 0 360px;scroll-snap-align:center}
+.caption{margin-top:20px;padding:0 6px}
+.caption h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.caption p{margin-top:6px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+/* ---------- phone ---------- */
+.phone{width:360px;height:780px;border-radius:44px;background:#0E1017;padding:9px;box-shadow:0 30px 60px -20px rgba(27,34,54,.45),inset 0 0 0 1.5px #2A2F3D}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--porcelain)}
+.screen.dark{background:var(--bench);color:var(--bench-text)}
+.status{height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:600;position:relative}
+.status::after{content:"";position:absolute;left:50%;top:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#05060A}
+.status .sys{display:flex;gap:5px;font-size:14px}
+.gesture{flex:0 0 22px;display:flex;align-items:center;justify-content:center}
+.gesture::before{content:"";width:108px;height:4px;border-radius:2px;background:currentColor;opacity:.35}
+
+/* ---------- home ---------- */
+.home-head{display:flex;align-items:center;gap:10px;padding:10px 20px 14px}
+.home-head svg{width:30px;height:30px}
+.home-head b{font-size:21px;font-weight:800;letter-spacing:-.025em}
+.home-head .sp{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#C9D0FF;color:var(--cobalt);display:grid;place-items:center;font-weight:700;font-size:14px}
+.search{margin:0 20px;height:46px;border-radius:14px;background:var(--paper);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mist);font-size:14.5px;box-shadow:0 1px 0 var(--line)}
+.search i{font-size:19px;color:var(--ink-2)}
+.search .pen{margin-left:auto;font-size:18px}
+.resume{margin:18px 20px 0;display:flex;gap:16px;align-items:stretch}
+.resume .thumb{width:104px;flex:0 0 104px;aspect-ratio:1/1.414;background:var(--paper);border-radius:4px;box-shadow:0 10px 22px -10px rgba(27,34,54,.35),0 0 0 1px var(--line);padding:11px 9px;transform:rotate(-2deg)}
+.resume .meta{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.resume .meta .k{font-size:12.5px;color:var(--mist);font-weight:500}
+.resume .meta h3{font-size:17px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.resume .meta .s{font-size:12.5px;color:var(--ink-2)}
+.progress{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.progress i{display:block;height:100%;width:33%;background:var(--cobalt)}
+.btn{height:38px;border-radius:12px;padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--cobalt);color:#fff}
+.resume .btn{margin-top:10px;align-self:flex-start}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 20px 0}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.quick span.ic{width:54px;height:54px;border-radius:18px;background:var(--paper);display:grid;place-items:center;font-size:23px;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.quick button:first-child span.ic{background:var(--ink);color:#fff}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:24px 20px 8px}
+.sect h4{font-size:15px;font-weight:700}
+.sect a{font-size:13px;color:var(--cobalt);font-weight:600;text-decoration:none}
+.files{flex:1;overflow:hidden;padding:0 12px}
+.file{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:12px}
+.file + .file{border-top:1px solid var(--line)}
+.file .ft{width:34px;height:46px;flex:0 0 34px;background:var(--paper);border-radius:3px;box-shadow:0 0 0 1px var(--line);padding:6px 5px}
+.file .fn{flex:1;min-width:0}
+.file .fn b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .fn small{font-size:12px;color:var(--mist)}
+.file > i{font-size:19px;color:var(--mist)}
+.bars i{display:block;height:2px;background:#C7CDD9;border-radius:1px;margin-bottom:3px}
+.bars i.h{height:4px;width:60%;background:#7D869C;margin-bottom:5px}
+.bars i.s{width:70%}
+.bars i.m{background:var(--marker);height:3px}
+.nav{flex:0 0 64px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--mist)}
+.nav button i{font-size:22px}
+.nav button.on{color:var(--ink)}
+.nav button.on i{color:var(--cobalt)}
+
+/* ---------- editor ---------- */
+.ed-top{display:flex;align-items:center;gap:4px;padding:4px 10px 6px}
+.ed-top .title{flex:1;min-width:0;padding-left:4px}
+.ed-top .title b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-top .title small{font-size:11.5px;color:#9AA3BC;display:flex;align-items:center;gap:5px}
+.ed-top .title small::before{content:"";width:6px;height:6px;border-radius:50%;background:#5BD08A}
+.dark .iconbtn{color:var(--bench-text)}
+.iconbtn.dim{opacity:.4}
+.savebtn{height:34px;padding:0 13px;border-radius:11px;background:var(--cobalt);color:#fff;font-weight:600;font-size:13.5px}
+.modes{display:flex;gap:4px;padding:2px 14px 10px;overflow:hidden}
+.modes button{height:32px;padding:0 13px;border-radius:10px;font-size:13px;font-weight:600;color:#9AA3BC;white-space:nowrap}
+.modes button.on{background:var(--bench-3);color:#fff}
+.canvas{flex:1;position:relative;overflow:hidden;display:flex;justify-content:center;padding-top:16px;background:radial-gradient(circle at 50% 40%,#2C3247 0,var(--bench) 70%)}
+.page{width:292px;height:413px;background:var(--paper);color:#23262E;font-family:var(--doc);font-size:7.3px;line-height:1.45;padding:26px 26px 20px;position:relative;box-shadow:0 20px 40px -12px rgba(0,0,0,.55)}
+.page .run{display:flex;justify-content:space-between;font-size:6px;color:#8C909A;border-bottom:.5px solid #D6D8DD;padding-bottom:5px;margin-bottom:14px;font-family:var(--ui)}
+.page h5{font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:-.01em}
+.page p{margin-bottom:7px}
+.page .num{font-weight:600;margin-right:3px}
+.page mark{background:var(--marker);color:inherit;padding:0 1px}
+.page .sigline{position:absolute;left:26px;right:26px;bottom:42px;display:flex;gap:18px}
+.page .sigline div{flex:1;border-top:.6px solid #9A9EA8;padding-top:3px;font-size:5.8px;color:#8C909A;font-family:var(--ui);position:relative}
+.page .sigline svg{position:absolute;bottom:6px;left:6px;width:70px;height:24px}
+.page .foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:5.8px;color:#8C909A;font-family:var(--ui)}
+.sel{position:relative;outline:1.4px solid var(--cobalt);outline-offset:3px;background:rgba(51,70,240,.06)}
+.sel .h{position:absolute;width:7px;height:7px;background:#fff;border:1.4px solid var(--cobalt);border-radius:2px}
+.sel .h.tl{left:-7px;top:-7px}.sel .h.tr{right:-7px;top:-7px}.sel .h.bl{left:-7px;bottom:-7px}.sel .h.br{right:-7px;bottom:-7px}
+.sel .h.tm{left:50%;top:-7px;margin-left:-3.5px}.sel .h.bm{left:50%;bottom:-7px;margin-left:-3.5px}
+.sel .rot{position:absolute;left:50%;bottom:-24px;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--cobalt);display:grid;place-items:center;color:#fff;font-size:8px}
+.sel .rot::before{content:"";position:absolute;bottom:12px;left:5.3px;width:1.4px;height:10px;background:var(--cobalt)}
+.caret{display:inline-block;width:1.2px;height:9px;background:var(--cobalt);vertical-align:-1.5px;margin:0 .5px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+.float{position:absolute;left:50%;transform:translateX(-50%);top:-48px;display:flex;align-items:center;gap:2px;background:var(--ink);color:#fff;border-radius:12px;padding:4px;font-family:var(--ui);font-size:12px;box-shadow:0 12px 24px -8px rgba(0,0,0,.5);white-space:nowrap;z-index:2}
+.float button{height:30px;min-width:30px;padding:0 7px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.float button i{font-size:16px}
+.float .fontname{font-family:var(--doc);font-weight:600;font-size:12.5px;background:rgba(255,255,255,.08)}
+.float .sw{width:16px;height:16px;border-radius:50%;background:#23262E;box-shadow:0 0 0 2px #fff inset,0 0 0 1px rgba(255,255,255,.3)}
+.float .div{width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px}
+.hud{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}
+.hud span{background:rgba(14,16,23,.7);backdrop-filter:blur(8px);height:28px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:#D7DBE7}
+.rail{flex:0 0 76px;display:flex;align-items:center;gap:2px;padding:0 10px;background:#1E2333;border-top:1px solid #2F3549;overflow-x:auto;scrollbar-width:none}
+.rail button{flex:0 0 50px;height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:600;color:#9AA3BC}
+.rail button i{font-size:22px}
+.rail button.on{background:var(--cobalt);color:#fff}
+.rail .sep{flex:0 0 1px;height:30px;background:#353C52;margin:0 4px}
+
+/* ---------- inspector ---------- */
+.behind{position:absolute;inset:0;display:flex;flex-direction:column}
+.behind .canvas{filter:brightness(.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:596px;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;display:flex;flex-direction:column;box-shadow:0 -20px 40px rgba(0,0,0,.35)}
+.grab{width:38px;height:4px;border-radius:2px;background:#C7CDD9;margin:9px auto 6px}
+.sh-head{display:flex;align-items:center;gap:10px;padding:4px 18px 10px}
+.sh-head .tt{flex:1}
+.sh-head b{font-size:17px;font-weight:700;letter-spacing:-.01em;display:block}
+.sh-head small{font-size:12.5px;color:var(--mist)}
+.sh-head .kind{width:38px;height:38px;border-radius:12px;background:var(--cobalt-soft);color:var(--cobalt);display:grid;place-items:center;font-size:20px}
+.tabs{display:flex;margin:0 18px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;height:38px;font-size:13.5px;font-weight:600;color:var(--mist);position:relative}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2.5px;border-radius:2px;background:var(--cobalt)}
+.sh-body{flex:1;overflow:hidden;padding:14px 18px 0}
+.field-label{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.fontpick{display:flex;align-items:center;gap:10px;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.fontpick .aa{font-family:var(--doc);font-size:22px;font-weight:600;width:28px}
+.fontpick .nm{flex:1}
+.fontpick .nm b{font-family:var(--doc);font-weight:600;font-size:14.5px;display:block}
+.fontpick .nm small{font-size:11.5px;color:var(--mist)}
+.warn{display:flex;gap:9px;align-items:flex-start;margin-top:8px;padding:9px 11px;border-radius:10px;background:#FFF6D6;font-size:12px;line-height:1.4;color:#5C4A00}
+.warn i{font-size:16px;margin-top:1px}
+.warn a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.num-in{border:1px solid var(--line);border-radius:11px;height:52px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}
+.num-in small{font-size:10.5px;color:var(--mist);font-weight:600}
+.num-in b{font-size:15px;font-weight:600}
+.num-in b em{font-style:normal;font-size:11px;color:var(--mist);font-weight:500;margin-left:2px}
+.num-in.focus{border-color:var(--cobalt);box-shadow:0 0 0 3px var(--cobalt-soft)}
+.row-split{display:flex;gap:8px;margin-top:14px}
+.swatches{flex:1;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:11px;padding:0 10px;height:44px}
+.swatches i{width:20px;height:20px;border-radius:50%;display:block}
+.swatches i.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cobalt)}
+.swatches code{margin-left:auto;font-family:var(--ui);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;padding:3px;height:44px}
+.seg button{width:34px;border-radius:8px;font-size:17px;color:var(--ink-2);display:grid;place-items:center}
+.seg button.on{background:var(--ink);color:#fff}
+.geo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.geo .num-in{height:46px;padding:4px 8px}
+.geo .num-in b{font-size:13.5px}
+.layers{margin-top:16px}
+.layer{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;font-size:13px}
+.layer i{font-size:17px;color:var(--ink-2)}
+.layer .ln{flex:1;font-weight:500}
+.layer .ln small{color:var(--mist);margin-left:4px;font-weight:400}
+.layer.on{background:var(--cobalt-soft)}
+.layer.on .ln{font-weight:700;color:var(--cobalt)}
+.layer.on i:first-child{color:var(--cobalt)}
+.layer .tail{color:var(--mist);font-size:16px}
+
+/* ---------- pages ---------- */
+.pg-top{display:flex;align-items:center;gap:6px;padding:6px 12px 8px}
+.pg-top .tt{flex:1}
+.pg-top b{font-size:18px;font-weight:700;display:block;letter-spacing:-.01em}
+.pg-top small{font-size:12.5px;color:var(--mist)}
+.pg-tools{display:flex;gap:6px;padding:0 16px 12px}
+.pg-tools button{flex:1;height:52px;border-radius:13px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-2);box-shadow:0 1px 0 var(--line)}
+.pg-tools button i{font-size:19px;color:var(--ink)}
+.pg-tools button.del i,.pg-tools button.del{color:var(--danger)}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px;padding:6px 20px;align-content:start;overflow:hidden}
+.pg{position:relative;text-align:center}
+.pg .sheetp{aspect-ratio:1/1.414;background:var(--paper);border-radius:3px;box-shadow:0 0 0 1px var(--line),0 6px 14px -8px rgba(27,34,54,.3);padding:9px 8px;text-align:left;transition:box-shadow .15s}
+.pg .n{display:block;margin-top:6px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.pg.on .sheetp{box-shadow:0 0 0 2.5px var(--cobalt),0 6px 14px -8px rgba(27,34,54,.3)}
+.pg.on .n{color:var(--cobalt)}
+.pg .chk{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1.5px #B7BFCF;display:grid;place-items:center;font-size:13px;color:transparent}
+.pg.on .chk{background:var(--cobalt);box-shadow:none;color:#fff}
+.pg.lift{transform:rotate(4deg) translate(6px,-8px);z-index:3}
+.pg.lift .sheetp{box-shadow:0 0 0 2.5px var(--cobalt),0 22px 30px -10px rgba(27,34,54,.5)}
+.pg.ghost .sheetp{background:transparent;box-shadow:none;border:1.5px dashed #AEB6C7}
+.pg.ghost .sheetp *{display:none}
+.insert{position:absolute;left:-9px;top:0;bottom:22px;width:3px;border-radius:2px;background:var(--cobalt)}
+.insert::before,.insert::after{content:"";position:absolute;left:-3px;width:9px;height:9px;border-radius:50%;background:var(--cobalt)}
+.insert::before{top:-4px}.insert::after{bottom:-4px}
+.pg-bottom{display:flex;gap:8px;padding:10px 16px 8px;background:var(--paper);border-top:1px solid var(--line)}
+.pg-bottom .btn{flex:1;justify-content:center;background:var(--porcelain);font-size:13px;padding:0 8px}
+.pg-bottom .btn.primary{background:var(--cobalt)}
+
+/* ---------- tools ---------- */
+.tl-head{padding:8px 20px 4px}
+.tl-head h3{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.tl-body{flex:1;overflow:hidden;padding:0 20px}
+.group{margin-top:18px}
+.group h6{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.group h6::after{content:"";flex:1;height:1px;background:var(--line)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.tg button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--ink-2);line-height:1.2;text-align:center}
+.tg .ic{width:50px;height:50px;border-radius:16px;background:var(--paper);display:grid;place-items:center;font-size:22px;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.tg .ic.redact{background:var(--ink);color:#fff}
+.offline{margin-top:20px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink);color:#fff}
+.offline i{font-size:22px;color:#9FB0FF}
+.offline b{font-size:13.5px;display:block}
+.offline small{font-size:12px;color:#AEB6CC}
+
+/* ---------- system ---------- */
+.system{max-width:1240px;margin:24px auto 0;padding:24px 32px 72px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px}
+.system h3{font-size:17px;font-weight:700;margin-bottom:14px}
+.sw-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.swc{border-radius:12px;overflow:hidden;background:var(--paper)}
+.swc div{height:58px}
+.swc p{padding:8px 10px;font-size:12.5px;line-height:1.35}
+.swc p b{display:block;font-weight:600}
+.swc p span{color:var(--mist)}
+.spec .big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.spec .ser{font-family:var(--doc);font-size:22px;margin-top:10px}
+.spec p{font-size:14px;color:var(--ink-2);line-height:1.55;margin-top:10px}
+.spec .icons{display:flex;gap:14px;font-size:26px;margin-top:14px}
+.decide ol{padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.decide li{margin-bottom:9px}
+.decide li b{color:var(--ink)}
+@media (max-width:900px){
+  .system{grid-template-columns:1fr}
+  .intro{grid-template-columns:1fr;padding:32px 20px 8px}
+  .intro h1{font-size:34px}
+  .stage{padding:24px 20px;gap:24px}
+  .shot{flex-basis:340px}
+  .shot .phone{transform:scale(.944);transform-origin:top left;margin-bottom:-44px}
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3346F0"/><path d="M10 6.5h9.2l5.3 5.3V25a1.5 1.5 0 0 1-1.5 1.5H10A1.5 1.5 0 0 1 8.5 25V8A1.5 1.5 0 0 1 10 6.5z" fill="#fff"/><path d="M19.2 6.5v5.3h5.3z" fill="#C9CFFF"/><path d="M13 16l6 6M19 16l-6 6" stroke="#3346F0" stroke-width="2.3" stroke-linecap="round"/></svg>
+  <div>
+    <h1>ExoPdf <small>v0.0.1a, concept 01</small></h1>
+    <p>Five core screens for the Galaxy S24 Ultra, drawn at its 412&times;915 viewport proportions. The library is light and calm. The editor is a dark workbench, so the page is the brightest thing on screen. Any object on a page can be selected and changed: text, images and vector paths.</p>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- 1. HOME -->
+  <section class="shot">
+    <div class="phone"><div class="screen">
+      <div class="home-head">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3346F0"/><path d="M10 6.5h9.2l5.3 5.3V25a1.5 1.5 0 0 1-1.5 1.5H10A1.5 1.5 0 0 1 8.5 25V8A1.5 1.5 0 0 1 10 6.5z" fill="#fff"/><path d="M19.2 6.5v5.3h5.3z" fill="#C9CFFF"/><path d="M13 16l6 6M19 16l-6 6" stroke="#3346F0" stroke-width="2.3" stroke-linecap="round"/></svg>
+        <b>ExoPdf</b><span class="sp"></span>
+        <button class="iconbtn" aria-label="Settings"><i class="ph ph-gear-six"></i></button>
+        <span class="avatar">J</span>
+      </div>
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search files and text inside<i class="ph ph-pen-nib pen" title="S Pen handwriting"></i></div>
+
+      <div class="resume">
+        <div class="thumb bars"><i class="h"></i><i></i><i></i><i class="s"></i><i></i><i class="m"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div>
+        <div class="meta">
+          <span class="k">Pick up where you left off</span>
+          <h3>Halden supplier agreement</h3>
+          <span class="s">Page 4 of 12, edited 8 min ago</span>
+          <div class="progress"><i></i></div>
+          <button class="btn primary"><i class="ph-bold ph-pencil-simple"></i>Resume</button>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button><span class="ic"><i class="ph ph-folder-open"></i></span>Open</button>
+        <button><span class="ic"><i class="ph ph-scan"></i></span>Scan</button>
+        <button><span class="ic"><i class="ph ph-file-plus"></i></span>New</button>
+        <button><span class="ic"><i class="ph ph-stack"></i></span>Merge</button>
+      </div>
+
+      <div class="sect"><h4>Recent</h4><a href="#">See all</a></div>
+      <div class="files">
+        <div class="file"><div class="ft bars"><i class="h"></i><i></i><i class="s"></i><i></i></div><div class="fn"><b>Invoice_2026-11_Nordlys.pdf</b><small>2 pages, 184 KB, yesterday</small></div><i class="ph ph-dots-three-vertical"></i></div>
+        <div class="file"><div class="ft bars"><i class="h"></i><i class="m"></i><i></i><i class="s"></i></div><div class="fn"><b>Apartment lease, signed copy</b><small>9 pages, 1.2 MB, 3 Dec</small></div><i class="ph ph-dots-three-vertical"></i></div>
+        <div class="file"><div class="ft bars"><i class="h"></i><i></i><i></i><i class="s"></i></div><div class="fn"><b>Passport scan (OCR)</b><small>1 page, 640 KB, 28 Nov</small></div><i class="ph ph-dots-three-vertical"></i></div>
+      </div>
+
+      <nav class="nav">
+        <button class="on"><i class="ph-fill ph-house-simple"></i>Home</button>
+        <button><i class="ph ph-folder-simple"></i>Files</button>
+        <button><i class="ph ph-wrench"></i>Tools</button>
+        <button><i class="ph ph-star"></i>Starred</button>
+      </nav>
+      <div class="gesture" style="background:var(--paper)"></div>
+    </div></div>
+    <div class="caption"><h2>Home</h2><p>One large resume target instead of a wall of tiles. Search covers the text inside PDFs too, and you can write a query with the S Pen.</p></div>
+  </section>
+
+  <!-- 2. EDITOR -->
+  <section class="shot">
+    <div class="phone"><div class="screen dark">
+      <div class="ed-top">
+        <button class="iconbtn" aria-label="Back"><i class="ph ph-arrow-left"></i></button>
+        <div class="title"><b>Halden supplier agreement.pdf</b><small>Saved on device</small></div>
+        <button class="iconbtn" aria-label="Undo"><i class="ph ph-arrow-u-up-left"></i></button>
+        <button class="iconbtn dim" aria-label="Redo"><i class="ph ph-arrow-u-up-right"></i></button>
+        <button class="savebtn">Save</button>
+      </div>
+      <div class="modes" data-group>
+        <button class="on">Edit content</button><button>Annotate</button><button>Fill &amp; sign</button><button>Pages</button>
+      </div>
+      <div class="canvas">
+        <div class="page">
+          <div class="run"><span>Halden Co. supplier agreement</span><span>Ref. HC-2026-0418</span></div>
+          <h5>4. Payment terms</h5>
+          <p style="margin-bottom:58px"><span class="num">4.1</span>Invoices are issued on the first business day of each month and cover all goods delivered during the preceding calendar month, itemised by purchase order.</p>
+          <div class="sel">
+            <div class="float">
+              <button class="fontname">Source Serif 4</button>
+              <button>9.5</button>
+              <span class="div"></span>
+              <button aria-label="Bold"><i class="ph-bold ph-text-b"></i></button>
+              <button aria-label="Italic"><i class="ph ph-text-italic"></i></button>
+              <button aria-label="Colour"><span class="sw"></span></button>
+              <span class="div"></span>
+              <button aria-label="More"><i class="ph ph-sliders-horizontal"></i></button>
+            </div>
+            <p style="margin:0"><span class="num">4.2</span>Payment is due within 30<span class="caret"></span> days of the invoice date. Late payments accrue interest at 1.5% per month on the outstanding balance until settled in full.</p>
+            <span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span><span class="h tm"></span><span class="h bm"></span>
+            <span class="rot"></span>
+          </div>
+          <p style="margin-top:22px"><span class="num">4.3</span>Disputed amounts must be raised in writing <mark>within 10 business days</mark> of receipt. Undisputed portions of an invoice remain payable on the original due date.</p>
+          <p><span class="num">4.4</span>All amounts are stated in euros and exclude VAT, which is charged at the rate applicable on the date of supply.</p>
+          <div class="sigline">
+            <div>For Halden Co.
+              <svg viewBox="0 0 70 24"><path d="M2 18c6-10 9-14 11-12s-4 13-1 12 6-9 9-9-1 7 2 7 5-6 8-6 2 5 5 4 6-6 10-6 8 3 12 1" fill="none" stroke="#1F3AA8" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div>For the Supplier</div>
+          </div>
+          <div class="foot">Page 4 of 12</div>
+        </div>
+        <div class="hud"><span><i class="ph ph-files"></i>4 / 12</span><span><i class="ph ph-magnifying-glass-plus"></i>118%</span></div>
+      </div>
+      <div class="rail" data-group>
+        <button class="on"><i class="ph ph-cursor"></i>Select</button>
+        <button><i class="ph ph-text-t"></i>Text</button>
+        <button><i class="ph ph-image-square"></i>Image</button>
+        <button><i class="ph ph-pen-nib"></i>Draw</button>
+        <button><i class="ph ph-shapes"></i>Shape</button>
+        <span class="sep"></span>
+        <button><i class="ph ph-signature"></i>Sign</button>
+        <button><i class="ph ph-rectangle"></i>Redact</button>
+      </div>
+      <div class="gesture" style="background:#1E2333"></div>
+    </div></div>
+    <div class="caption"><h2>Editor, edit content</h2><p>You edit the actual text of the PDF, not a box placed on top of it. Selected objects get handles to move, resize and rotate. The tool rail sits at the bottom so your thumb can reach it on the 6.8" screen.</p></div>
+  </section>
+
+  <!-- 3. INSPECTOR -->
+  <section class="shot">
+    <div class="phone"><div class="screen dark">
+      <div class="behind">
+        <div class="status"></div>
+        <div class="canvas" style="padding-top:22px">
+          <div class="page" style="transform:scale(.8);transform-origin:top center">
+            <div class="run"><span>Halden Co. supplier agreement</span><span>Ref. HC-2026-0418</span></div>
+            <h5>4. Payment terms</h5>
+            <p><span class="num">4.1</span>Invoices are issued on the first business day of each month and cover all goods delivered during the preceding calendar month.</p>
+            <div class="sel"><p style="margin:0"><span class="num">4.2</span>Payment is due within 30 days of the invoice date. Late payments accrue interest at 1.5% per month on the outstanding balance.</p><span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sh-head">
+          <span class="kind"><i class="ph ph-text-aa"></i></span>
+          <div class="tt"><b>Text block</b><small>Paragraph 4.2, page 4</small></div>
+          <button class="iconbtn" aria-label="Close"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="tabs" data-group><button class="on">Style</button><button>Layout</button><button>Layers</button></div>
+        <div class="sh-body">
+          <div class="field-label">Font</div>
+          <div class="fontpick"><span class="aa">Aa</span><div class="nm"><b>Source Serif 4</b><small>Embedded subset, 212 glyphs</small></div><i class="ph ph-caret-down"></i></div>
+          <div class="warn"><i class="ph-fill ph-warning"></i><span>3 characters you typed aren't in the embedded subset. <a href="#">Embed full font</a> or use a system substitute.</span></div>
+          <div class="row3">
+            <div class="num-in focus"><small>Size</small><b>9.5<em>pt</em></b></div>
+            <div class="num-in"><small>Line height</small><b>1.45</b></div>
+            <div class="num-in"><small>Tracking</small><b>0<em>%</em></b></div>
+          </div>
+          <div class="row-split">
+            <div class="swatches"><i class="on" style="background:#23262E"></i><i style="background:#1F3AA8"></i><i style="background:#B3261E"></i><i style="background:#8C909A"></i><code>#23262E</code></div>
+            <div class="seg"><button class="on" aria-label="Align left"><i class="ph ph-text-align-left"></i></button><button aria-label="Justify"><i class="ph ph-text-align-justify"></i></button></div>
+          </div>
+          <div class="field-label" style="margin-top:16px">Position on page</div>
+          <div class="geo">
+            <div class="num-in"><small>X</small><b>72.0</b></div>
+            <div class="num-in"><small>Y</small><b>318.4</b></div>
+            <div class="num-in"><small>W</small><b>451.2</b></div>
+            <div class="num-in"><small>Rotate</small><b>0&deg;</b></div>
+          </div>
+          <div class="layers">
+            <div class="field-label">Objects on this page</div>
+            <div class="layer"><i class="ph ph-text-t"></i><span class="ln">Paragraph 4.1</span><i class="ph ph-eye tail"></i></div>
+            <div class="layer on"><i class="ph ph-text-t"></i><span class="ln">Paragraph 4.2</span><i class="ph ph-eye tail"></i></div>
+            <div class="layer"><i class="ph ph-bezier-curve"></i><span class="ln">Signature path <small>vector</small></span><i class="ph ph-lock-simple tail"></i></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="caption"><h2>Object inspector</h2><p>Full control over each object: the exact font, size and tracking, and position in points. It tells you when an embedded font is missing glyphs instead of quietly swapping fonts. Objects can be locked and hidden like layers.</p></div>
+  </section>
+
+  <!-- 4. PAGES -->
+  <section class="shot">
+    <div class="phone"><div class="screen">
+      <div class="pg-top">
+        <button class="iconbtn" aria-label="Back"><i class="ph ph-arrow-left"></i></button>
+        <div class="tt"><b>Pages</b><small id="selcount">3 of 12 selected</small></div>
+        <button class="iconbtn" aria-label="Select all"><i class="ph ph-checks"></i></button>
+      </div>
+      <div class="pg-tools">
+        <button><i class="ph ph-arrow-clockwise"></i>Rotate</button>
+        <button><i class="ph ph-copy"></i>Duplicate</button>
+        <button><i class="ph ph-export"></i>Extract</button>
+        <button class="del"><i class="ph ph-trash"></i>Delete</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="pg-bottom">
+        <button class="btn"><i class="ph ph-file-plus"></i>Blank</button>
+        <button class="btn"><i class="ph ph-files"></i>From file</button>
+        <button class="btn primary"><i class="ph ph-check"></i>Done</button>
+      </div>
+      <div class="gesture" style="background:var(--paper)"></div>
+    </div></div>
+    <div class="caption"><h2>Page organiser</h2><p>Long-press a page to drag it, and a cobalt line shows where it will land. Tap pages to select several, then rotate, duplicate, extract or delete them in one action.</p></div>
+  </section>
+
+  <!-- 5. TOOLS -->
+  <section class="shot">
+    <div class="phone"><div class="screen">
+      <div class="tl-head"><h3>Tools</h3></div>
+      <div class="tl-body">
+        <div class="group"><h6>Convert</h6><div class="tg">
+          <button><span class="ic"><i class="ph ph-file-doc"></i></span>To Word</button>
+          <button><span class="ic"><i class="ph ph-file-xls"></i></span>To Excel</button>
+          <button><span class="ic"><i class="ph ph-images"></i></span>To images</button>
+          <button><span class="ic"><i class="ph ph-image"></i></span>Images to PDF</button>
+        </div></div>
+        <div class="group"><h6>Protect</h6><div class="tg">
+          <button><span class="ic redact"><i class="ph-fill ph-rectangle"></i></span>Redact</button>
+          <button><span class="ic"><i class="ph ph-lock-key"></i></span>Password</button>
+          <button><span class="ic"><i class="ph ph-fingerprint"></i></span>Strip metadata</button>
+          <button><span class="ic"><i class="ph ph-seal-check"></i></span>Certify</button>
+        </div></div>
+        <div class="group"><h6>Repair &amp; optimise</h6><div class="tg">
+          <button><span class="ic"><i class="ph ph-text-aa"></i></span>OCR</button>
+          <button><span class="ic"><i class="ph ph-arrows-in"></i></span>Compress</button>
+          <button><span class="ic"><i class="ph ph-stack-simple"></i></span>Flatten</button>
+          <button><span class="ic"><i class="ph ph-first-aid-kit"></i></span>Repair</button>
+        </div></div>
+        <div class="group"><h6>Forms</h6><div class="tg">
+          <button><span class="ic"><i class="ph ph-textbox"></i></span>Detect fields</button>
+          <button><span class="ic"><i class="ph ph-check-square"></i></span>Build form</button>
+          <button><span class="ic"><i class="ph ph-code"></i></span>Edit source</button>
+          <button><span class="ic"><i class="ph ph-info"></i></span>Properties</button>
+        </div></div>
+        <div class="offline"><i class="ph ph-cell-signal-slash"></i><div><b>Everything runs on your phone</b><small>No uploads, no account, works offline.</small></div></div>
+      </div>
+      <nav class="nav">
+        <button><i class="ph ph-house-simple"></i>Home</button>
+        <button><i class="ph ph-folder-simple"></i>Files</button>
+        <button class="on"><i class="ph-fill ph-wrench"></i>Tools</button>
+        <button><i class="ph ph-star"></i>Starred</button>
+      </nav>
+      <div class="gesture" style="background:var(--paper)"></div>
+    </div></div>
+    <div class="caption"><h2>Tools</h2><p>Grouped by what you're trying to do. "Edit source" opens the raw PDF objects, the most direct level of control. Redact gets the dark icon because it permanently removes content.</p></div>
+  </section>
+
+</main>
+
+<section class="system">
+  <div>
+    <h3>Palette</h3>
+    <div class="sw-list">
+      <div class="swc"><div style="background:#EEF1F6;box-shadow:inset 0 -1px 0 #DCE1EA"></div><p><b>Porcelain</b><span>#EEF1F6, app surface</span></p></div>
+      <div class="swc"><div style="background:#1B2236"></div><p><b>Ink</b><span>#1B2236, text</span></p></div>
+      <div class="swc"><div style="background:#3346F0"></div><p><b>Cobalt</b><span>#3346F0, the only accent</span></p></div>
+      <div class="swc"><div style="background:#262C3F"></div><p><b>Bench</b><span>#262C3F, editor workspace</span></p></div>
+      <div class="swc"><div style="background:#FFD84A"></div><p><b>Marker</b><span>#FFD84A, highlights only</span></p></div>
+      <div class="swc"><div style="background:#E5484D"></div><p><b>Signal</b><span>#E5484D, destructive actions</span></p></div>
+    </div>
+  </div>
+  <div class="spec">
+    <h3>Type and icons</h3>
+    <div class="big">Aa 9.5pt</div>
+    <div class="ser">Source Serif 4 for document samples</div>
+    <p>Schibsted Grotesk for all interface text (Google Fonts, OFL). Icons are Phosphor (MIT): regular weight for tools, fill for the active state.</p>
+    <div class="icons"><i class="ph ph-cursor"></i><i class="ph ph-text-t"></i><i class="ph ph-pen-nib"></i><i class="ph ph-signature"></i><i class="ph ph-bezier-curve"></i><i class="ph ph-stack"></i></div>
+  </div>
+  <div class="decide">
+    <h3>For you to approve</h3>
+    <ol>
+      <li><b>Light library, dark editor.</b> Or would you prefer dark everywhere?</li>
+      <li><b>Cobalt as the only accent colour.</b></li>
+      <li><b>Object-level editing</b> with an inspector, as the main way to edit.</li>
+      <li><b>Bottom tool rail</b> rather than a floating radial menu.</li>
+      <li><b>Offline only</b>, with no accounts or cloud features.</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+const status = `<span>12:30</span><span class="sys"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-high"></i></span>`;
+document.querySelectorAll('.screen').forEach(s=>{
+  const b = s.querySelector('.behind .status');
+  if (b){ b.innerHTML = status; return; }
+  s.insertAdjacentHTML('afterbegin', `<div class="status">${status}</div>`);
+});
+// single-choice groups
+document.querySelectorAll('[data-group]').forEach(g=>g.addEventListener('click',e=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
+}));
+// page grid
+const grid=document.getElementById('grid');
+const bars=n=>'<div class="sheetp bars"><i class="h"></i>'+Array.from({length:n},(_,i)=>`<i${i%3==2?' class="s"':''}></i>`).join('')+'</div>';
+const selected=new Set([3,4,7]);
+for(let i=1;i<=12;i++){
+  const d=document.createElement('button');
+  d.className='pg'+(selected.has(i)?' on':'')+(i===7?' lift':'');
+  d.innerHTML=(i===2?'<span class="insert"></span>':'')+bars(8+(i%4))+`<span class="n">${i}</span><span class="chk"><i class="ph-bold ph-check"></i></span>`;
+  d.addEventListener('click',()=>{d.classList.toggle('on');selected.has(i)?selected.delete(i):selected.add(i);document.getElementById('selcount').textContent=`${selected.size} of 12 selected`;});
+  grid.appendChild(d);
+}
+</script>
+</body>
+</html>

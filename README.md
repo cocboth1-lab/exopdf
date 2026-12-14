@@ -1,0 +1,140 @@
+<p align="center">
+  <img src="docs/banner.png" alt="ExoPdf: edit any PDF, offline, on your device" width="820">
+</p>
+
+<p align="center">
+  <b>A PDF editor that changes the document itself: its text, its pages, its forms.</b><br>
+  For Android and Windows. Works offline. No account, no ads, no uploads.
+</p>
+
+<p align="center">
+  <a href="https://github.com/cocboth1-lab/exopdf/releases">Download</a> ·
+  <a href="#what-it-does">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#build-it-yourself">Build</a> ·
+  <a href="PRIVACY.md">Privacy</a>
+</p>
+
+---
+
+Most free PDF apps let you scribble on top of a page. ExoPdf lets you **tap the words and type**: the original text changes in its own font, paragraphs rewrap, and the file stays a real, searchable PDF. Everything else you'd expect from a full editor is here too: comments, forms, signatures, page tools, and conversions to Word and Excel.
+
+ExoPdf is in **public beta**. Android 0.0.9b · Windows 0.6.2b.
+
+## Download
+
+| Platform | Get it | Needs |
+|---|---|---|
+| **Android** phones and tablets | APK on the [Releases](https://github.com/cocboth1-lab/exopdf/releases) page · Google Play coming soon | Android 8.0 or newer, any processor |
+| **Windows** | `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
+
+The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/android-edit.jpg" width="24%" alt="Editing the original text of a PDF">
+  <img src="docs/screenshots/android-annotate.jpg" width="24%" alt="Highlights, a callout and a stamp">
+  <img src="docs/screenshots/android-forms.jpg" width="24%" alt="Creating form fields">
+  <img src="docs/screenshots/android-find.jpg" width="24%" alt="Find and replace">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/windows-editor.jpg" width="90%" alt="ExoPdf for Windows: editor with page thumbnails and inspector">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/tablet-read-mode.jpg" width="60%" alt="Read mode on a tablet, two pages side by side">
+  <img src="docs/screenshots/android-home.jpg" width="19%" alt="Home screen with recent files">
+  <img src="docs/screenshots/android-tools.jpg" width="19%" alt="All tools">
+</p>
+
+## What it does
+
+**Edit the content**
+- Change the PDF's own text in its original font, or retype it in a system font
+- Move and resize text, images and drawings; add text, images, shapes and lines
+- Find and replace across every page, as one undoable step
+- Links to web pages or other pages, crop, and permanent redaction
+- Scanned pages become editable through on-device text recognition
+
+**Mark up and review**
+- Highlight, underline, strike out or squiggle text
+- Text boxes, callouts, stamps (ten built in, or your own from words or a picture), freehand ink
+- A comments list you can save as a summary or CSV
+
+**Forms and signatures**
+- Fill forms and sign with a saved signature
+- Create forms: text fields, tick boxes, radio buttons, lists, dates, signature fields
+- Export every answer to a spreadsheet, or clear them all
+
+**Pages**
+- Reorder, rotate, duplicate, extract, insert, replace, swap, reverse and interleave
+- Resize to A4, Letter, Legal, A3 or A5; header and footer, page numbers, Bates numbers, watermark, background
+- Bookmarks, including ones made automatically from your headings
+
+**Files**
+- Merge PDFs, images to PDF, PDF to Word and Excel, compress, repair, strip metadata, flatten forms
+- Passwords (AES-256) and permission limits; files with owner limits open read-only until unlocked
+- Windows only: Word, Excel and PowerPoint to PDF through the Microsoft Office already installed
+
+**Comfort**
+- Light and dark appearance, read mode, two pages side by side on wide screens
+- Phones, foldables and tablets, portrait and landscape
+
+## Privacy
+
+ExoPdf has no servers. The Android app doesn't even request internet access, so your documents can't leave the device unless you share them yourself. Recent files, your signature and settings are kept in the app's own storage. Details in [PRIVACY.md](PRIVACY.md).
+
+## Build it yourself
+
+**Android** (Kotlin, Jetpack Compose, PdfBox-Android, ML Kit on-device text recognition)
+
+```bash
+# JDK 17 and the Android SDK (platform 36)
+./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew connectedDebugAndroidTest   # engine tests on a device or emulator
+```
+
+Release builds are signed with the key named in a `keystore.properties` file at the project root (not in this repository). Without it, they fall back to the debug key.
+
+**Windows** (C#, .NET 9, WinUI 3, PDFium, PDFsharp)
+
+```powershell
+# .NET 9 SDK on Windows 11
+dotnet build windows/ExoPdf.Win -c Release
+windows/tools/build-installer.ps1      # installer + portable zip in windows/dist
+ExoPdf.exe --selftest <folder>          # engine self-test
+```
+
+## Project layout
+
+```
+app/                 Android app
+  src/main/java/app/exopdf/pdf/      PDF engine: text runs, editing, forms, pages, find, rendering
+  src/main/java/app/exopdf/editor/   editor screens
+  src/androidTest/                   engine tests that run on a device
+windows/
+  ExoPdf.Win/        Windows app (WinUI 3)
+  Installer/         the custom setup program
+  tools/             build and UI test scripts
+design/              the approved design concepts
+licenses/            third-party licence texts
+```
+
+## Roadmap
+
+- Google Play release
+- Certificate (digital ID) signatures
+- Read aloud
+- Compare two versions of a document
+
+Ideas and bug reports are welcome in [Issues](https://github.com/cocboth1-lab/exopdf/issues).
+
+## Credits
+
+Made by **Shanif**.
+
+Built on [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), [PDFium](https://pdfium.googlesource.com/pdfium/), [PDFsharp](https://github.com/empira/PDFsharp), Jetpack Compose, WinUI 3 and Google ML Kit. Icons by [Phosphor](https://phosphoricons.com) (MIT), interface type [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL OFL). Licence texts are in [`licenses/`](licenses).
+
+© 2026 Shanif. All rights reserved. Third-party components keep their own licences.

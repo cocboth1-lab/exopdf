@@ -1,0 +1,22 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Signing secrets: never commit
+keystore.properties
+*.jks
+*.keystore
+
+# Logs and Windows build output
+*.log
+build-log.txt
+test-log.txt
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+windows/**/.vs/
+*.user

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExoPdf, concept 02: Light and Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+:root{
+  --ui:'Schibsted Grotesk', system-ui, sans-serif;
+  --doc:'Source Serif 4', Georgia, serif;
+  --cobalt:#3346F0; --marker:#FFD84A; --signal:#E5484D;
+}
+/* Two palettes. Light is the approved one; Night is new. */
+.light{--bg:#EEF1F6;--card:#FFFFFF;--raise:#FFFFFF;--line:#DCE1EA;--text:#1B2236;--text2:#4A536B;--mist:#8A93AB;--accent-text:#3346F0;--accent-soft:#E3E7FF;--nav:#FFFFFF;--chip:#1B2236;--chip-text:#fff}
+.night{--bg:#151925;--card:#1F2537;--raise:#283048;--line:#2D3550;--text:#E6E9F2;--text2:#B3BAD0;--mist:#8790AB;--accent-text:#9AA4FF;--accent-soft:#283066;--nav:#1B2031;--chip:#E6E9F2;--chip-text:#151925}
+/* Editor benches */
+.bench-dark{--wb:#262C3F;--wb-bar:#262C3F;--wb-rail:#1E2333;--wb-text:#E6E9F2;--wb-muted:#9AA3BC;--wb-tab:#3E4660;--wb-hud:rgba(14,16,23,.7);--wb-glow:#2C3247}
+.bench-light{--wb:#E2E6EE;--wb-bar:#FFFFFF;--wb-rail:#FFFFFF;--wb-text:#1B2236;--wb-muted:#6B7590;--wb-tab:#E3E7FF;--wb-hud:rgba(255,255,255,.92);--wb-glow:#EDF0F6}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:#CDD4E1;color:#1B2236;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.intro{max-width:1200px;margin:0 auto;padding:52px 32px 8px}
+.intro h1{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.intro p{margin-top:14px;max-width:64ch;font-size:16px;line-height:1.55;color:#4A536B}
+.stage{display:flex;gap:36px;padding:32px;overflow-x:auto}
+.shot{flex:0 0 340px}
+.caption{margin-top:18px;padding:0 4px}
+.caption h2{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.caption p{margin-top:6px;font-size:14px;line-height:1.5;color:#4A536B}
+
+.phone{width:340px;height:736px;border-radius:42px;background:#0E1017;padding:8px;box-shadow:0 30px 60px -22px rgba(27,34,54,.5),inset 0 0 0 1.5px #2A2F3D}
+.screen{width:100%;height:100%;border-radius:35px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--text)}
+.status{height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600}
+.status .sys{display:flex;gap:5px;font-size:13px}
+.gesture{flex:0 0 20px;display:flex;align-items:center;justify-content:center;background:var(--nav)}
+.gesture::before{content:"";width:104px;height:4px;border-radius:2px;background:currentColor;opacity:.35}
+
+/* home */
+.head{display:flex;align-items:center;gap:10px;padding:10px 18px 12px}
+.head img{width:30px;height:30px;border-radius:8px}
+.head b{font-size:20px;font-weight:800;letter-spacing:-.025em}
+.head .sp{flex:1}
+.head i{font-size:21px}
+.search{margin:0 18px;height:44px;border-radius:14px;background:var(--card);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mist);font-size:14px}
+.night .search{box-shadow:inset 0 0 0 1px var(--line)}
+.search i{font-size:18px;color:var(--text2)}
+.resume{margin:18px 18px 0;display:flex;gap:15px}
+.thumb{width:96px;flex:0 0 96px;aspect-ratio:1/1.414;background:#fff;border-radius:4px;transform:rotate(-2deg);padding:10px 8px;box-shadow:0 12px 22px -10px rgba(0,0,0,.45)}
+.thumb i{display:block;height:3px;border-radius:2px;background:#CBD1DD;margin-bottom:5px}
+.thumb i.h{height:6px;width:70%;background:#1B2236;margin-bottom:8px}
+.thumb i.s{width:60%}
+.meta{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.meta .k{font-size:12.5px;color:var(--mist)}
+.meta h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.meta .s{font-size:12.5px;color:var(--text2)}
+.progress{height:4px;border-radius:2px;background:var(--line);margin:6px 0 10px}
+.progress i{display:block;height:100%;width:34%;border-radius:2px;background:var(--cobalt)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:12px;font-weight:600;font-size:14px;align-self:flex-start}
+.btn.primary{background:var(--cobalt);color:#fff}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:22px 18px 6px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;color:var(--text2)}
+.quick .ic{width:58px;height:58px;border-radius:18px;background:var(--card);display:grid;place-items:center;font-size:23px;color:var(--text)}
+.night .quick .ic{box-shadow:inset 0 0 0 1px var(--line)}
+.quick button:first-child .ic{background:var(--chip);color:var(--chip-text);box-shadow:none}
+.sect{padding:18px 18px 8px;font-size:15px;font-weight:700}
+.files{padding:0 18px;display:flex;flex-direction:column;gap:2px}
+.file{display:flex;align-items:center;gap:12px;padding:8px 0}
+.ft{width:34px;height:46px;flex:0 0 34px;border-radius:3px;background:#fff;padding:6px 5px;box-shadow:0 0 0 1px var(--line)}
+.ft i{display:block;height:2px;background:#CBD1DD;margin-bottom:4px;border-radius:1px}
+.ft i.h{height:4px;background:#1B2236;width:70%}
+.fn{flex:1;min-width:0}
+.fn b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn small{font-size:12px;color:var(--mist)}
+.file > i{color:var(--mist);font-size:18px}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--nav);padding:9px 0 4px;border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--mist)}
+.nav button i{font-size:22px}
+.nav button.on{color:var(--text)}
+.nav button.on i{color:var(--cobalt)}
+.night .nav button.on i{color:var(--accent-text)}
+
+/* editor */
+.ed{background:var(--wb);color:var(--wb-text)}
+.ed .status{background:var(--wb-bar)}
+.ed-top{display:flex;align-items:center;gap:6px;padding:4px 10px 8px;background:var(--wb-bar)}
+.ed-top i{font-size:20px}
+.ed-top .tt{flex:1;min-width:0}
+.ed-top .tt b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-top .tt small{font-size:11px;color:var(--wb-muted);display:flex;align-items:center;gap:5px}
+.ed-top .tt small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--marker)}
+.ed-top .save{background:var(--cobalt);color:#fff;font-weight:600;font-size:14px;height:34px;padding:0 13px;border-radius:11px}
+.modes{display:flex;gap:2px;padding:0 10px 9px;background:var(--wb-bar);font-size:12.5px;font-weight:600;color:var(--wb-muted)}
+.bench-light .modes{border-bottom:1px solid #DCE1EA}
+.modes span{padding:8px 9px;border-radius:10px;white-space:nowrap}
+.modes span.on{background:var(--wb-tab);color:var(--wb-text)}
+.bench-light .modes span.on{color:var(--cobalt)}
+.work{flex:1;position:relative;background:radial-gradient(circle at 50% 40%,var(--wb-glow),var(--wb) 70%);padding:16px 18px 50px;display:flex;justify-content:center}
+.page{width:100%;aspect-ratio:1/1.414;background:#fff;color:#1B2236;padding:26px 22px;font-family:var(--doc);box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+.bench-light .page{box-shadow:0 14px 34px -16px rgba(27,34,54,.35),0 0 0 1px #D4DAE5}
+.page h4{font-size:15px;font-weight:700;margin-bottom:3px}
+.page .sub{font-family:var(--ui);font-size:7.5px;color:#6B7590;padding-bottom:7px;border-bottom:1px solid #DCE1EA;margin-bottom:10px}
+.page h5{font-size:9.5px;font-weight:700;margin:9px 0 4px}
+.page p{font-size:7.6px;line-height:1.45;margin-bottom:5px}
+.page .sel{outline:1.5px solid var(--cobalt);outline-offset:2px;background:rgba(51,70,240,.06)}
+.bar{position:absolute;left:50%;transform:translateX(-50%);top:150px;display:flex;align-items:center;gap:2px;background:#1B2236;color:#fff;border-radius:12px;padding:4px;font-size:13px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);white-space:nowrap}
+.bar span{padding:7px 9px;border-radius:8px;display:flex;align-items:center;gap:5px}
+.bar .chip{background:rgba(255,255,255,.1)}
+.bar i{font-size:16px}
+.hud{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between}
+.hud span{background:var(--wb-hud);color:var(--wb-text);font-size:12px;font-weight:600;border-radius:10px;padding:7px 11px;display:flex;gap:9px;align-items:center}
+.bench-light .hud span{box-shadow:0 1px 0 #D4DAE5}
+.rail{display:flex;justify-content:space-around;background:var(--wb-rail);padding:8px 6px 6px}
+.bench-light .rail{border-top:1px solid #DCE1EA}
+.rail span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--wb-muted);padding:7px 10px;border-radius:14px}
+.rail span i{font-size:21px}
+.rail span.on{background:var(--cobalt);color:#fff}
+.ed .gesture{background:var(--wb-rail);color:var(--wb-text)}
+
+/* settings sheet */
+.dim{position:absolute;inset:0;background:rgba(5,7,12,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px 18px;color:var(--text)}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:16px}
+.row{padding:2px 0 14px}
+.row b{font-size:14px;font-weight:600;display:block}
+.row small{display:block;font-size:12.5px;color:var(--mist);line-height:1.4;margin-top:3px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:12px;padding:3px;margin-top:10px}
+.seg span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.seg span i{font-size:19px}
+.seg span.on{background:var(--raise);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.seg span.on i{color:var(--accent-text)}
+.hr{height:1px;background:var(--line);margin:4px 0 14px}
+.toggle{display:flex;align-items:center;gap:14px}
+.toggle div{flex:1}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--cobalt);position:relative;flex:0 0 46px}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.sw.off{background:var(--line)}
+.sw.off::after{right:auto;left:3px}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Light and Dark</h1>
+  <p>A new Appearance setting with three choices: Match phone, Light and Dark. Light is the design you approved, with one change: the editor turns light as well, so the whole app follows the setting. Dark keeps the cobalt accent and uses deep blue-grey surfaces taken from the editor's own colours, never plain black. Documents always show on white paper in both modes.</p>
+</div>
+
+<div class="stage">
+
+  <!-- 1. Home, light -->
+  <section class="shot">
+    <div class="phone"><div class="screen light">
+      <div class="status"><span>9:41</span><span class="sys"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-battery-high"></i></span></div>
+      <div class="head"><img src="icon.png" alt=""><b>ExoPdf</b><span class="sp"></span><i class="ph ph-gear-six"></i></div>
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search recent files</div>
+      <div class="resume">
+        <div class="thumb"><i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i><i></i></div>
+        <div class="meta"><span class="k">Pick up where you left off</span><h3>Halden supplier agreement</h3><span class="s">Page 1 of 3</span><div class="progress"><i></i></div><button class="btn primary"><i class="ph-bold ph-pencil-simple"></i>Resume</button></div>
+      </div>
+      <div class="quick">
+        <button><span class="ic"><i class="ph ph-folder-open"></i></span>Open</button>
+        <button><span class="ic"><i class="ph ph-images"></i></span>Images</button>
+        <button><span class="ic"><i class="ph ph-file-plus"></i></span>New</button>
+        <button><span class="ic"><i class="ph ph-stack"></i></span>Merge</button>
+      </div>
+      <div class="sect">Recent</div>
+      <div class="files">
+        <div class="file"><div class="ft"><i class="h"></i><i></i><i></i><i></i></div><div class="fn"><b>Images-merged.pdf</b><small>4 pages, 153 KB</small></div><i class="ph ph-dots-three-vertical"></i></div>
+        <div class="file"><div class="ft"><i class="h"></i><i></i><i></i><i></i></div><div class="fn"><b>Images.pdf</b><small>1 page, 52 KB</small></div><i class="ph ph-dots-three-vertical"></i></div>
+      </div>
+      <nav class="nav"><button class="on"><i class="ph-fill ph-house-simple"></i>Home</button><button><i class="ph ph-folder-simple"></i>Files</button><button><i class="ph ph-wrench"></i>Tools</button><button><i class="ph ph-star"></i>Starred</button></nav>
+      <div class="gesture"></div>
+    </div></div>
+    <div class="caption"><h2>Home, Light</h2><p>Unchanged from the build you have now.</p></div>
+  </section>
+
+  <!-- 2. Home, dark -->
+  <section class="shot">
+    <div class="phone"><div class="screen night">
+      <div class="status"><span>9:41</span><span class="sys"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-battery-high"></i></span></div>
+      <div class="head"><img src="icon.png" alt=""><b>ExoPdf</b><span class="sp"></span><i class="ph ph-gear-six"></i></div>
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search recent files</div>
+      <div class="resume">
+        <div class="thumb"><i class="h"></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i><i></i></div>
+        <div class="meta"><span class="k">Pick up where you left off</span><h3>Halden supplier agreement</h3><span class="s">Page 1 of 3</span><div class="progress"><i></i></div><button class="btn primary"><i class="ph-bold ph-pencil-simple"></i>Resume</button></div>
+      </div>
+      <div class="quick">
+        <button><span class="ic"><i class="ph ph-folder-open"></i></span>Open</button>
+        <button><span class="ic"><i class="ph ph-images"></i></span>Images</button>
+        <button><span class="ic"><i class="ph ph-file-plus"></i></span>New</button>
+        <button><span class="ic"><i class="ph ph-stack"></i></span>Merge</button>
+      </div>
+      <div class="sect">Recent</div>
+      <div class="files">
+        <div class="file"><div class="ft"><i class="h"></i><i></i><i></i><i></i></div><div class="fn"><b>Images-merged.pdf</b><small>4 pages, 153 KB</small></div><i class="ph ph-dots-three-vertical"></i></div>
+        <div class="file"><div class="ft"><i class="h"></i><i></i><i></i><i></i></div><div class="fn"><b>Images.pdf</b><small>1 page, 52 KB</small></div><i class="ph ph-dots-three-vertical"></i></div>
+      </div>
+      <nav class="nav"><button class="on"><i class="ph-fill ph-house-simple"></i>Home</button><button><i class="ph ph-folder-simple"></i>Files</button><button><i class="ph ph-wrench"></i>Tools</button><button><i class="ph ph-star"></i>Starred</button></nav>
+      <div class="gesture"></div>
+    </div></div>
+    <div class="caption"><h2>Home, Dark</h2><p>Surfaces step up in brightness instead of using shadows: background, then cards, then raised controls. The Open button flips to a light chip so it still leads the row.</p></div>
+  </section>
+
+  <!-- 3. Editor, dark -->
+  <section class="shot">
+    <div class="phone"><div class="screen ed bench-dark">
+      <div class="status"><span>9:41</span><span class="sys"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-battery-high"></i></span></div>
+      <div class="ed-top"><i class="ph ph-arrow-left"></i><div class="tt"><b>Halden supplier agreement</b><small>Unsaved changes</small></div><i class="ph ph-arrow-u-up-left"></i><i class="ph ph-arrow-u-up-right" style="opacity:.4"></i><button class="save">Save</button><i class="ph ph-dots-three-vertical"></i></div>
+      <div class="modes"><span class="on">Edit content</span><span>Annotate</span><span>Fill &amp; sign</span><span>Pages</span></div>
+      <div class="work">
+        <div class="page">
+          <h4>Supplier agreement</h4><div class="sub">Halden Co. and Nordlys Supply, reference HC-2026-0418</div>
+          <h5>1. Scope</h5><p>Nordlys Supply delivers packaging materials to Halden Co. as listed in each purchase order. Quantities and delivery dates are set in the order.</p>
+          <h5>4. Payment terms</h5><p>4.1 Invoices are issued on the first business day of each month and cover all goods delivered during the preceding calendar month.</p>
+          <p class="sel">4.2 Payment is due within 45 days of the invoice date. Late payments accrue interest at 1.5% per month on the outstanding balance.</p>
+          <p>4.3 Disputed amounts must be raised in writing within 10 business days of receipt.</p>
+        </div>
+        <div class="bar"><span><i class="ph ph-pencil-simple"></i>Edit text</span><span class="chip">Paragraph</span><span><i class="ph ph-copy"></i></span><span><i class="ph ph-trash"></i></span></div>
+        <div class="hud"><span><i class="ph ph-caret-left"></i>1 / 3<i class="ph ph-caret-right"></i></span><span><i class="ph ph-magnifying-glass"></i>100%</span></div>
+      </div>
+      <div class="rail"><span class="on"><i class="ph ph-cursor"></i>Select</span><span><i class="ph ph-text-t"></i>Text</span><span><i class="ph ph-image"></i>Image</span><span><i class="ph ph-shapes"></i>Shape</span><span><i class="ph ph-rectangle"></i>Redact</span></div>
+      <div class="gesture"></div>
+    </div></div>
+    <div class="caption"><h2>Editor, Dark</h2><p>The workbench you have now. Used in Dark mode.</p></div>
+  </section>
+
+  <!-- 4. Editor, light -->
+  <section class="shot">
+    <div class="phone"><div class="screen ed bench-light">
+      <div class="status"><span>9:41</span><span class="sys"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-battery-high"></i></span></div>
+      <div class="ed-top"><i class="ph ph-arrow-left"></i><div class="tt"><b>Halden supplier agreement</b><small>Unsaved changes</small></div><i class="ph ph-arrow-u-up-left"></i><i class="ph ph-arrow-u-up-right" style="opacity:.4"></i><button class="save">Save</button><i class="ph ph-dots-three-vertical"></i></div>
+      <div class="modes"><span class="on">Edit content</span><span>Annotate</span><span>Fill &amp; sign</span><span>Pages</span></div>
+      <div class="work">
+        <div class="page">
+          <h4>Supplier agreement</h4><div class="sub">Halden Co. and Nordlys Supply, reference HC-2026-0418</div>
+          <h5>1. Scope</h5><p>Nordlys Supply delivers packaging materials to Halden Co. as listed in each purchase order. Quantities and delivery dates are set in the order.</p>
+          <h5>4. Payment terms</h5><p>4.1 Invoices are issued on the first business day of each month and cover all goods delivered during the preceding calendar month.</p>
+          <p class="sel">4.2 Payment is due within 45 days of the invoice date. Late payments accrue interest at 1.5% per month on the outstanding balance.</p>
+          <p>4.3 Disputed amounts must be raised in writing within 10 business days of receipt.</p>
+        </div>
+        <div class="bar"><span><i class="ph ph-pencil-simple"></i>Edit text</span><span class="chip">Paragraph</span><span><i class="ph ph-copy"></i></span><span><i class="ph ph-trash"></i></span></div>
+        <div class="hud"><span><i class="ph ph-caret-left"></i>1 / 3<i class="ph ph-caret-right"></i></span><span><i class="ph ph-magnifying-glass"></i>100%</span></div>
+      </div>
+      <div class="rail"><span class="on"><i class="ph ph-cursor"></i>Select</span><span><i class="ph ph-text-t"></i>Text</span><span><i class="ph ph-image"></i>Image</span><span><i class="ph ph-shapes"></i>Shape</span><span><i class="ph ph-rectangle"></i>Redact</span></div>
+      <div class="gesture"></div>
+    </div></div>
+    <div class="caption"><h2>Editor, Light</h2><p>White bars, a soft grey desk behind the page and a thin outline around the paper so it doesn't blend in. The selection toolbar stays dark in both modes so it never gets lost against the page.</p></div>
+  </section>
+
+  <!-- 5. Settings, dark -->
+  <section class="shot">
+    <div class="phone"><div class="screen night">
+      <div class="status"><span>9:41</span><span class="sys"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-battery-high"></i></span></div>
+      <div class="head"><img src="icon.png" alt=""><b>ExoPdf</b><span class="sp"></span><i class="ph ph-gear-six"></i></div>
+      <div class="search"><i class="ph ph-magnifying-glass"></i>Search recent files</div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Settings</h3>
+        <div class="row"><b>Appearance</b><small>Documents always show on white paper.</small>
+          <div class="seg"><span><i class="ph ph-device-mobile"></i>Match phone</span><span><i class="ph ph-sun"></i>Light</span><span class="on"><i class="ph ph-moon"></i>Dark</span></div>
+        </div>
+        <div class="hr"></div>
+        <div class="row toggle"><div><b>Draw with the S Pen only</b><small>Your finger scrolls and zooms while a drawing tool is active.</small></div><span class="sw off"></span></div>
+        <div class="hr"></div>
+        <div class="row toggle"><div><b>Read scanned pages automatically</b><small>Text on photos and scans becomes selectable and editable. Runs on the phone, nothing is uploaded.</small></div><span class="sw"></span></div>
+        <div class="hr"></div>
+        <div class="row"><b>ExoPdf v0.0.7b public beta</b><small>Developed by Shanif</small></div>
+      </div>
+    </div></div>
+    <div class="caption"><h2>Appearance setting</h2><p>At the top of Settings. Match phone is the default, so the app follows the S24's own dark mode schedule. The change applies instantly.</p></div>
+  </section>
+
+</div>
+</body>
+</html>
