@@ -36,7 +36,7 @@ The Windows installer isn't code-signed yet, so SmartScreen may warn the first t
 ExoPdf is in a closed test on Google Play, and Google needs testers before it can go public. If you have an Android phone or tablet, you can help:
 
 1. Join the [ExoPdf Testers](https://groups.google.com/g/exopdf-testers) group with the Google account you use on Play. It takes one click, and you won't get emails.
-2. Open the Play test link (coming soon, once Google approves the test) and tap **Become a tester**.
+2. Open the [Play test link](https://play.google.com/apps/testing/app.exopdf) and tap **Become a tester**. It starts working once Google finishes reviewing the test.
 3. Install ExoPdf from Play and keep it for 14 days. Using it now and then and [reporting anything odd](https://github.com/cocboth1-lab/exopdf/issues) helps a lot.
 
 You can leave the test at any time from the same link.
