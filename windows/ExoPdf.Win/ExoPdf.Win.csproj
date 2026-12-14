@@ -13,7 +13,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.6.3</Version><InformationalVersion>0.6.3b</InformationalVersion><ApplicationIcon>Assets\ExoPdf.ico</ApplicationIcon><Product>ExoPdf</Product><Company>Shanif</Company><ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.7.0</Version><InformationalVersion>0.7.0b</InformationalVersion><ApplicationIcon>Assets\ExoPdf.ico</ApplicationIcon><Product>ExoPdf</Product><Company>Shanif</Company><ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="bblanchon.PDFium.Win32" Version="161.0.8206" />
@@ -28,5 +28,23 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Microsoft Store build (MSIX): dotnet publish -p:StoreBuild=true, see windows/tools/build-store.ps1.
+       The default build stays unpackaged for the GitHub installer and portable zip. -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <AppxBundle>Never</AppxBundle>
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+    <GenerateTestArtifacts>false</GenerateTestArtifacts>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StoreBuild)' == 'true'">
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StoreBuild)' != 'true'">
+    <None Remove="Package.appxmanifest" />
+    <AppxManifest Remove="Package.appxmanifest" />
   </ItemGroup>
 </Project>

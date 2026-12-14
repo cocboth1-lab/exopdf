@@ -14,8 +14,8 @@
     <RootNamespace>ExoPdf.Setup</RootNamespace>
     <ApplicationIcon>ExoPdf.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.6.3</Version>
-    <InformationalVersion>0.6.3b</InformationalVersion>
+    <Version>0.7.0</Version>
+    <InformationalVersion>0.7.0b</InformationalVersion>
     <Product>ExoPdf</Product>
     <Company>Shanif</Company>
     <AssemblyTitle>ExoPdf Setup</AssemblyTitle>

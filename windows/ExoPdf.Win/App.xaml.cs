@@ -11,7 +11,7 @@ public partial class App : Application
     public static MainWindow? Main { get; private set; }
 
     /// Shown in Settings and the window. Bump with every build; "b" while in public beta.
-    public const string Version = "0.6.3b";
+    public const string Version = "0.7.0b";
 
     public App()
     {
@@ -36,6 +36,17 @@ public partial class App : Application
         }
         Store.Load();
         var files = Environment.GetCommandLineArgs().Skip(1).Where(File.Exists).ToList();
+        // The Store (MSIX) version is started by "Open with" through file activation, not the command line.
+        try
+        {
+            var activated = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
+            if (activated.Kind == Microsoft.Windows.AppLifecycle.ExtendedActivationKind.File
+                && activated.Data is Windows.ApplicationModel.Activation.IFileActivatedEventArgs fileArgs)
+            {
+                files.AddRange(fileArgs.Files.Select(f => f.Path).Where(p => File.Exists(p) && !files.Contains(p)));
+            }
+        }
+        catch { }
         Main = new MainWindow(files);
         Main.Activate();
     }
