@@ -4,4 +4,5 @@
 #include "fpdf_text.h"
 #include "fpdf_save.h"
 #include "fpdf_flatten.h"
+#include "fpdf_transformpage.h"
 #include "ExoPdfium.h"

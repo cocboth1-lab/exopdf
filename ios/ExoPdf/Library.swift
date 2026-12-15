@@ -8,6 +8,9 @@ final class OpenDoc: Identifiable, Hashable {
     let url: URL
     let document: PDFDocument
     let scoped: Bool
+    /// The password it was opened with, kept so edits and saves can open it again.
+    var password: String?
+    var released = false
 
     init(url: URL, document: PDFDocument, scoped: Bool) {
         self.url = url
@@ -80,6 +83,7 @@ final class Library: ObservableObject {
     /// Returns false when the password is wrong.
     func unlock(password: String) -> Bool {
         guard let doc = locked, doc.document.unlock(withPassword: password) else { return false }
+        doc.password = password
         locked = nil
         current = doc
         return true
@@ -96,6 +100,8 @@ final class Library: ObservableObject {
     }
 
     private func release(_ doc: OpenDoc) {
+        guard !doc.released else { return }
+        doc.released = true
         if doc.scoped { doc.url.stopAccessingSecurityScopedResource() }
     }
 

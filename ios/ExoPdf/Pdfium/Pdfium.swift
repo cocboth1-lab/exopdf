@@ -106,10 +106,11 @@ final class PdfiumDocument {
 
         /// Maps a point given as if the page were upright (origin bottom left of the visible page) to page space.
         func toPage(_ p: CGPoint) -> CGPoint {
+            // /Rotate turns the page clockwise for display; this undoes that turn.
             switch rotation {
-            case 1: CGPoint(x: box.minX + p.y, y: box.maxY - p.x)
+            case 1: CGPoint(x: box.maxX - p.y, y: box.minY + p.x)
             case 2: CGPoint(x: box.maxX - p.x, y: box.maxY - p.y)
-            case 3: CGPoint(x: box.maxX - p.y, y: box.minY + p.x)
+            case 3: CGPoint(x: box.minX + p.y, y: box.maxY - p.x)
             default: CGPoint(x: box.minX + p.x, y: box.minY + p.y)
             }
         }
@@ -355,6 +356,7 @@ final class PdfiumDocument {
     /// transparency (signatures, stamps) go in with their alpha so the page shows through.
     func addImage(_ image: UIImage, page index: Int, in rect: CGRect, opaque: Bool) throws {
         try onPage(index) { page in
+            let turns = Self.frame(page).rotation
             guard let o = FPDFPageObj_NewImageObj(handle) else { throw PdfiumError.image }
             var ok = false
             if opaque, let jpeg = image.jpegData(compressionQuality: 0.85) {
@@ -363,7 +365,14 @@ final class PdfiumDocument {
                 ok = Self.setBitmap(o, cg)
             }
             guard ok else { FPDFPageObj_Destroy(o); throw PdfiumError.image }
-            var m = FS_MATRIX(a: Float(rect.width), b: 0, c: 0, d: Float(rect.height), e: Float(rect.minX), f: Float(rect.minY))
+            // `rect` is in page space; on a turned page the picture is turned against the page so it shows upright.
+            let w = Float(rect.width), h = Float(rect.height)
+            var m: FS_MATRIX = switch turns {
+            case 1: FS_MATRIX(a: 0, b: h, c: -w, d: 0, e: Float(rect.maxX), f: Float(rect.minY))
+            case 2: FS_MATRIX(a: -w, b: 0, c: 0, d: -h, e: Float(rect.maxX), f: Float(rect.maxY))
+            case 3: FS_MATRIX(a: 0, b: -h, c: w, d: 0, e: Float(rect.minX), f: Float(rect.maxY))
+            default: FS_MATRIX(a: w, b: 0, c: 0, d: h, e: Float(rect.minX), f: Float(rect.minY))
+            }
             FPDFPageObj_SetMatrix(o, &m)
             FPDFPage_InsertObject(page, o)
         }
@@ -440,8 +449,8 @@ final class PdfiumDocument {
                 Self.setText(o, text)
                 let origin = f.toPage(CGPoint(x: x, y: y))
                 let c = cos(f.angle), s = sin(f.angle)
-                // Turn with the page so the text reads upright on screen.
-                var m = FS_MATRIX(a: Float(c), b: Float(-s), c: Float(s), d: Float(c), e: Float(origin.x), f: Float(origin.y))
+                // Turn against the page's display rotation so the text reads upright on screen.
+                var m = FS_MATRIX(a: Float(c), b: Float(s), c: Float(-s), d: Float(c), e: Float(origin.x), f: Float(origin.y))
                 FPDFPageObj_SetMatrix(o, &m)
                 FPDFPageObj_SetFillColor(o, UInt32(r * 255), UInt32(g * 255), UInt32(b * 255), UInt32(a * 255))
                 FPDFPage_InsertObject(page, o)
@@ -469,7 +478,7 @@ final class PdfiumDocument {
                 guard let o = FPDFPageObj_NewTextObj(handle, font, Float(size)) else { return }
                 Self.setText(o, text)
                 let origin = f.toPage(CGPoint(x: ox, y: oy))
-                let angle = tilt - f.angle
+                let angle = tilt + f.angle
                 var m = FS_MATRIX(a: Float(cos(angle)), b: Float(sin(angle)), c: Float(-sin(angle)), d: Float(cos(angle)),
                                   e: Float(origin.x), f: Float(origin.y))
                 FPDFPageObj_SetMatrix(o, &m)

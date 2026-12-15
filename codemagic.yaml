@@ -9,7 +9,7 @@ definitions:
     script: |
       xcodebuild -version
       bash ios/tools/fetch-pdfium.sh
-      brew install xcodegen
+      HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
       cd ios && xcodegen generate
 
 workflows:
