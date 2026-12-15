@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9PH3PK3TSGKN"><img src="docs/badges/microsoft-store.svg" height="48" alt="Get it from Microsoft"></a>&nbsp;&nbsp;
-  <a href="#become-a-tester"><img src="docs/badges/google-play.png" height="48" alt="Get it on Google Play"></a>&nbsp;&nbsp;
-  <a href="https://apps.apple.com/app/id6847185782"><img src="docs/badges/app-store.svg" height="48" alt="Download on the App Store"></a>
+  <a href="https://apps.microsoft.com/detail/9PH3PK3TSGKN"><img src="docs/badges/microsoft-store.svg" width="176" height="48" alt="Get it from Microsoft"></a>&nbsp;&nbsp;
+  <a href="#become-a-tester"><img src="docs/badges/google-play.png" width="161" height="48" alt="Get it on Google Play"></a>&nbsp;&nbsp;
+  <a href="https://apps.apple.com/app/id6847185782"><img src="docs/badges/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
 </p>
 <p align="center"><sub>Microsoft Store: in review. Google Play: closed testing, join as a tester to install it now. App Store: coming soon.</sub></p>
 
