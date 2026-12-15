@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A PDF editor that changes the document itself: its text, its pages, its forms.</b><br>
-  For Android and Windows. Works offline. No account, no ads, no uploads.
+  For Android, Windows, iPhone and iPad. Works offline. No account, no ads, no uploads.
 </p>
 
 <p align="center">
@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9PH3PK3TSGKN"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="52" alt="Get it from Microsoft"></a>
-  &nbsp;
-  <a href="#become-a-tester"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="76" alt="Get it on Google Play"></a>
+  <a href="https://apps.microsoft.com/detail/9PH3PK3TSGKN"><img src="docs/badges/microsoft-store.svg" height="48" alt="Get it from Microsoft"></a>&nbsp;&nbsp;
+  <a href="#become-a-tester"><img src="docs/badges/google-play.png" height="48" alt="Get it on Google Play"></a>&nbsp;&nbsp;
+  <a href="https://apps.apple.com/app/id6847185782"><img src="docs/badges/app-store.svg" height="48" alt="Download on the App Store"></a>
 </p>
-<p align="center"><sub>Microsoft Store: in review, live within a few days. Google Play: in closed testing, join as a tester to install it now.</sub></p>
+<p align="center"><sub>Microsoft Store: in review. Google Play: closed testing, join as a tester to install it now. App Store: coming soon.</sub></p>
 
 ---
 
@@ -34,6 +34,7 @@ ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b.
 | Platform | Get it | Needs |
 |---|---|---|
 | **Android** phones and tablets | [Google Play](#become-a-tester) (closed test, open to anyone who joins) or the APK on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Android 8.0 or newer, any processor |
+| **iPhone and iPad** | [App Store](https://apps.apple.com/app/id6847185782) (coming soon) | iOS 17 or newer |
 | **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN) (in review), or `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
 
 The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**. The Microsoft Store version is signed by Microsoft and doesn't show this warning.
@@ -157,4 +158,4 @@ Built on [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), [PDFium](
 
 © 2026 Shanif. All rights reserved. Third-party components keep their own licences.
 
-<sub>Google Play and the Google Play logo are trademarks of Google LLC. Microsoft and the Microsoft Store logo are trademarks of the Microsoft group of companies.</sub>
+<sub>Google Play and the Google Play logo are trademarks of Google LLC. Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Microsoft and the Microsoft Store logo are trademarks of the Microsoft group of companies.</sub>
