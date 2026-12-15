@@ -27,7 +27,7 @@
 
 Most free PDF apps let you scribble on top of a page. ExoPdf lets you **tap the words and type**: the original text changes in its own font, paragraphs rewrap, and the file stays a real, searchable PDF. Everything else you'd expect from a full editor is here too: comments, forms, signatures, page tools, and conversions to Word and Excel.
 
-ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b.
+ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b · iPhone and iPad 0.1.0b.
 
 ## Download
 
@@ -126,6 +126,15 @@ windows/tools/build-installer.ps1      # installer + portable zip in windows/dis
 ExoPdf.exe --selftest <folder>          # engine self-test
 ```
 
+**iPhone and iPad** (Swift, SwiftUI, PDFKit, PDFium)
+
+The Xcode project is generated from `ios/project.yml` with XcodeGen, so no Mac-only files live in the repository. Builds run on Codemagic's Macs (`codemagic.yaml`): a quick compile check, App Store screenshots in the simulators, and the TestFlight upload. On a Mac:
+
+```bash
+ios/tools/fetch-pdfium.sh               # PDFium for iOS into ios/Vendor
+cd ios && xcodegen generate && open ExoPdf.xcodeproj
+```
+
 ## Project layout
 
 ```
@@ -133,6 +142,9 @@ app/                 Android app
   src/main/java/app/exopdf/pdf/      PDF engine: text runs, editing, forms, pages, find, rendering
   src/main/java/app/exopdf/editor/   editor screens
   src/androidTest/                   engine tests that run on a device
+ios/
+  ExoPdf/            iPhone and iPad app (SwiftUI); Pdfium/ holds the PDFium bridge, Editor/ the editor
+  tools/             PDFium download, screenshots and TestFlight upload
 windows/
   ExoPdf.Win/        Windows app (WinUI 3)
   Installer/         the custom setup program
@@ -143,7 +155,7 @@ licenses/            third-party licence texts
 
 ## Roadmap
 
-- Google Play release
+- Google Play and App Store release
 - Certificate (digital ID) signatures
 - Read aloud
 - Compare two versions of a document
