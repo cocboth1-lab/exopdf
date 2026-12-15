@@ -1,3 +1,4 @@
+import PDFKit
 import UIKit
 
 /// Sample PDFs for App Store screenshots, drawn on the fly. Only used with the -ExoDemo launch argument.
@@ -18,11 +19,44 @@ enum DemoFiles {
             ("Invoice 2041.pdf", invoice),
             ("Conference programme.pdf", programme),
         ]
-        return files.map { name, draw in
+        let urls = files.map { name, draw in
             let url = folder.appendingPathComponent(name)
             let renderer = UIGraphicsPDFRenderer(bounds: page)
             try? renderer.writePDF(to: url, withActions: draw)
             return url
+        }
+        if let first = urls.first { markUp(first) }
+        return urls
+    }
+
+    /// Gives the report some edits, so the editor screenshot shows them: a highlight, a text box and a stamp.
+    private static func markUp(_ url: URL) {
+        guard let doc = PDFDocument(url: url), let page = doc.page(at: 0) else { return }
+        for phrase in ["Sales grew 14 percent", "eleven weeks"] {
+            for sel in doc.findString(phrase, withOptions: []) {
+                for line in sel.selectionsByLine() {
+                    let a = PDFAnnotation(bounds: line.bounds(for: page), forType: .highlight, withProperties: nil)
+                    a.color = UIColor(hex: 0xFFD60A, alpha: 0.5)
+                    page.addAnnotation(a)
+                }
+            }
+        }
+        let note = PDFAnnotation(bounds: CGRect(x: 360, y: 610, width: 190, height: 24), forType: .freeText, withProperties: nil)
+        note.contents = "Great quarter, well done!"
+        note.font = .systemFont(ofSize: 14, weight: .semibold)
+        note.fontColor = UIColor(hex: 0xE5484D)
+        note.color = .clear
+        let border = PDFBorder()
+        border.lineWidth = 0
+        note.border = border
+        page.addAnnotation(note)
+        doc.write(to: url)
+        // The stamp goes into the page itself, as the app does.
+        if let data = try? Data(contentsOf: url), let pdfium = try? PdfiumDocument(data: data) {
+            let stamp = StampRender.image("APPROVED", color: UIColor(hex: 0x1F8A4C), dated: true)
+            let w: CGFloat = 150, h = w * stamp.size.height / stamp.size.width
+            try? pdfium.addImage(stamp, page: 0, in: CGRect(x: 612 - 56 - w, y: 56, width: w, height: h), opaque: false)
+            if let out = try? pdfium.save() { try? out.write(to: url) }
         }
     }
 

@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var askPassword = false
     @State private var password = ""
     @State private var wrongPassword = false
+    @State private var showNotices = false
 
     var body: some View {
         ScrollView {
@@ -135,9 +136,40 @@ struct HomeView: View {
     }
 
     private var footer: some View {
-        Text("ExoPdf \(AppInfo.version) public beta. Works offline: your files never leave this device.")
-            .font(ExoType.small)
-            .foregroundStyle(Exo.mist)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("ExoPdf \(AppInfo.version) public beta. Works offline: your files never leave this device.")
+            Button("Open-source licences") { showNotices = true }
+                .foregroundStyle(Exo.cobalt)
+        }
+        .font(ExoType.small)
+        .foregroundStyle(Exo.mist)
+        .sheet(isPresented: $showNotices) { NoticesView() }
+    }
+}
+
+/// The licences of the open-source parts ExoPdf is built on.
+private struct NoticesView: View {
+    @Environment(\.dismiss) private var dismiss
+    private let text: String = {
+        guard let url = Bundle.main.url(forResource: "open_source_notices", withExtension: "txt"),
+              let s = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return s
+    }()
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(text)
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(Exo.ink2)
+                    .textSelection(.enabled)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle("Open-source licences")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
     }
 }
 
