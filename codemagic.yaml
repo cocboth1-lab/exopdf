@@ -1,5 +1,6 @@
 # Codemagic (cloud Macs, free tier) builds the iOS app.
 #   ios-check      compiles only: a quick test of a change (about 4 minutes).
+#   ios-screenshots takes the App Store screenshots only.
 #   ios-testflight builds, takes App Store screenshots in the simulators and uploads to App Store Connect (TestFlight).
 # Signing is Apple's cloud signing through the App Store Connect API key, read from the secret
 # environment variable group "MAIN" (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8) set in the Codemagic app settings.
@@ -27,6 +28,26 @@ workflows:
           xcodebuild build -project ios/ExoPdf.xcodeproj -scheme ExoPdf -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | xcbeautify
 
+  ios-screenshots:
+    name: iOS screenshots only
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: 27.2
+      vars:
+        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPhone Duo=duo"
+    scripts:
+      - *project
+      - name: Simulator build and screenshots
+        script: |
+          set -o pipefail
+          xcodebuild build -project ios/ExoPdf.xcodeproj -scheme ExoPdf -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | xcbeautify
+          IFS='|' read -ra devices <<< "$SIM_DEVICES"
+          bash ios/tools/screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/ExoPdf.app screenshots "${devices[@]}"
+    artifacts:
+      - screenshots/*.png
+
   ios-testflight:
     name: iOS to TestFlight
     instance_type: mac_mini_m2
@@ -36,7 +57,7 @@ workflows:
       groups:
         - MAIN
       vars:
-        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPhone Duo=duo|iPad Pro 13-inch (M5)=ipad"
+        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPhone Duo=duo"
     scripts:
       - *project
       - name: Simulator build and screenshots

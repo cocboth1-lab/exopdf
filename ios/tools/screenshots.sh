@@ -22,6 +22,17 @@ print(max(found, key=lambda f: ver(f[0]))[1] if found else "")
 ' "$1" "$RUNTIME"
 }
 
+# Saves a screenshot. Devices with two screens (iPhone Duo) get one picture per screen: name-d<N>.png.
+capture() {
+  local udid="$1" file="$2" err displays
+  if err="$(xcrun simctl io "$udid" screenshot "$file" 2>&1 >/dev/null)"; then return 0; fi
+  displays="$(printf '%s\n' "$err" | sed -n 's/.*--display=\([0-9][0-9]*\).*/\1/p')"
+  if [ -z "$displays" ]; then echo "$err" >&2; return 0; fi
+  for d in $displays; do
+    xcrun simctl io "$udid" screenshot --display="$d" "${file%.png}-d$d.png" >/dev/null || true
+  done
+}
+
 shoot() {
   local name="$1" slug="$2" udid
   udid="$(udid_for "$name")"
@@ -35,7 +46,7 @@ shoot() {
     xcrun simctl terminate "$udid" app.exopdf 2>/dev/null || true
     xcrun simctl launch "$udid" app.exopdf -ExoDemo YES -ExoScreen "$screen" >/dev/null
     sleep 8
-    xcrun simctl io "$udid" screenshot "$OUT/$slug-$screen.png" >/dev/null
+    capture "$udid" "$OUT/$slug-$screen.png"
   done
   # Night palette too, on the iPhone only.
   if [ "$slug" = "iphone" ]; then
@@ -43,7 +54,7 @@ shoot() {
     xcrun simctl terminate "$udid" app.exopdf 2>/dev/null || true
     xcrun simctl launch "$udid" app.exopdf -ExoDemo YES -ExoScreen home >/dev/null
     sleep 6
-    xcrun simctl io "$udid" screenshot "$OUT/$slug-home-dark.png" >/dev/null
+    capture "$udid" "$OUT/$slug-home-dark.png"
     xcrun simctl ui "$udid" appearance light || true
   fi
   xcrun simctl shutdown "$udid" || true
