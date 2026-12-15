@@ -1,8 +1,8 @@
 # ExoPdf privacy policy
 
-_Last updated: 14 December 2026_
+_Last updated: 15 December 2026_
 
-ExoPdf is a PDF editor for Android and Windows, made by Shanif. This policy explains what happens to your information when you use it.
+ExoPdf is a PDF editor for Android, Windows, iPhone and iPad, made by Shanif. This policy explains what happens to your information when you use it.
 
 ## The short version
 
@@ -32,6 +32,8 @@ The Android app does not request internet access, so it cannot send anything any
 Text recognition for scanned pages uses Google ML Kit's on-device model, which is built into the app. With no internet access, it runs completely offline and sends nothing to Google.
 
 The Windows app also works offline. When you convert Word, Excel or PowerPoint files to PDF, it uses the Microsoft Office already installed on your computer.
+
+The iPhone and iPad app works offline and contains no analytics, advertising or tracking code. Pictures you add come from the system photo picker, which shares only the photos you choose. Saved signatures are kept in the app's own storage on the device.
 
 ## Children
 
