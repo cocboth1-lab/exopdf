@@ -1,7 +1,7 @@
 # Codemagic (cloud Macs, free tier): builds the iOS app, takes App Store screenshots in the simulators
 # and uploads the build to App Store Connect, where it shows up in TestFlight.
 # Signing is Apple's cloud signing through the App Store Connect API key, read from the secret
-# environment variable group "asc" (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8) set in the Codemagic app settings.
+# environment variable group "MAIN" (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8) set in the Codemagic app settings.
 workflows:
   ios-testflight:
     name: iOS to TestFlight
@@ -10,7 +10,7 @@ workflows:
     environment:
       xcode: latest
       groups:
-        - asc
+        - MAIN
       vars:
         SIM_DEVICES: "iPhone 17 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPad mini (A17 Pro)=ipad-mini"
     scripts:
