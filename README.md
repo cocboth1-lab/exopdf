@@ -16,6 +16,13 @@
   <a href="PRIVACY.md">Privacy</a>
 </p>
 
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PH3PK3TSGKN"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="52" alt="Get it from Microsoft"></a>
+  &nbsp;
+  <a href="#become-a-tester"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="76" alt="Get it on Google Play"></a>
+</p>
+<p align="center"><sub>Microsoft Store: in review, live within a few days. Google Play: in closed testing, join as a tester to install it now.</sub></p>
+
 ---
 
 Most free PDF apps let you scribble on top of a page. ExoPdf lets you **tap the words and type**: the original text changes in its own font, paragraphs rewrap, and the file stays a real, searchable PDF. Everything else you'd expect from a full editor is here too: comments, forms, signatures, page tools, and conversions to Word and Excel.
@@ -26,17 +33,17 @@ ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b.
 
 | Platform | Get it | Needs |
 |---|---|---|
-| **Android** phones and tablets | APK on the [Releases](https://github.com/cocboth1-lab/exopdf/releases) page · Google Play coming soon | Android 8.0 or newer, any processor |
-| **Windows** | `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
+| **Android** phones and tablets | [Google Play](#become-a-tester) (closed test, open to anyone who joins) or the APK on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Android 8.0 or newer, any processor |
+| **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN) (in review), or `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
 
-The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.
+The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**. The Microsoft Store version is signed by Microsoft and doesn't show this warning.
 
 ## Become a tester
 
 ExoPdf is in a closed test on Google Play, and Google needs testers before it can go public. If you have an Android phone or tablet, you can help:
 
 1. Join the [ExoPdf Testers](https://groups.google.com/g/exopdf-testers) group with the Google account you use on Play. It takes one click, and you won't get emails.
-2. Open the [Play test link](https://play.google.com/apps/testing/app.exopdf) and tap **Become a tester**. It starts working once Google finishes reviewing the test.
+2. Open the [Play test link](https://play.google.com/apps/testing/app.exopdf) and tap **Become a tester**.
 3. Install ExoPdf from Play and keep it for 14 days. Using it now and then and [reporting anything odd](https://github.com/cocboth1-lab/exopdf/issues) helps a lot.
 
 You can leave the test at any time from the same link.
@@ -149,3 +156,5 @@ Made by **Shanif**.
 Built on [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), [PDFium](https://pdfium.googlesource.com/pdfium/), [PDFsharp](https://github.com/empira/PDFsharp), Jetpack Compose, WinUI 3 and Google ML Kit. Icons by [Phosphor](https://phosphoricons.com) (MIT), interface type [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL OFL). Licence texts are in [`licenses/`](licenses).
 
 © 2026 Shanif. All rights reserved. Third-party components keep their own licences.
+
+<sub>Google Play and the Google Play logo are trademarks of Google LLC. Microsoft and the Microsoft Store logo are trademarks of the Microsoft group of companies.</sub>
