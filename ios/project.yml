@@ -18,8 +18,14 @@ targets:
     platform: iOS
     sources:
       - path: ExoPdf
+    # PDFium comes from tools/fetch-pdfium.sh (not kept in the repo).
+    dependencies:
+      - framework: Vendor/pdfium.xcframework
+        embed: true
     settings:
       base:
+        SWIFT_OBJC_BRIDGING_HEADER: ExoPdf/Pdfium/Bridging.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Vendor/pdfium/include
         PRODUCT_BUNDLE_IDENTIFIER: app.exopdf
         PRODUCT_NAME: ExoPdf
         TARGETED_DEVICE_FAMILY: "1,2"

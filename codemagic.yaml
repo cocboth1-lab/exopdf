@@ -1,25 +1,44 @@
-# Codemagic (cloud Macs, free tier): builds the iOS app, takes App Store screenshots in the simulators
-# and uploads the build to App Store Connect, where it shows up in TestFlight.
+# Codemagic (cloud Macs, free tier) builds the iOS app.
+#   ios-check      compiles only: a quick test of a change (about 4 minutes).
+#   ios-testflight builds, takes App Store screenshots in the simulators and uploads to App Store Connect (TestFlight).
 # Signing is Apple's cloud signing through the App Store Connect API key, read from the secret
 # environment variable group "MAIN" (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8) set in the Codemagic app settings.
+definitions:
+  project: &project
+    name: PDFium and Xcode project
+    script: |
+      xcodebuild -version
+      bash ios/tools/fetch-pdfium.sh
+      brew install xcodegen
+      cd ios && xcodegen generate
+
 workflows:
+  ios-check:
+    name: iOS compile check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: 27.2
+    scripts:
+      - *project
+      - name: Compile
+        script: |
+          set -o pipefail
+          xcodebuild build -project ios/ExoPdf.xcodeproj -scheme ExoPdf -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | xcbeautify
+
   ios-testflight:
     name: iOS to TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-      xcode: latest
+      xcode: 27.2
       groups:
         - MAIN
       vars:
-        SIM_DEVICES: "iPhone 17 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPad mini (A17 Pro)=ipad-mini"
+        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPhone Duo=duo|iPad Pro 13-inch (M5)=ipad"
     scripts:
-      - name: Xcode project
-        working_directory: ios
-        script: |
-          xcodebuild -version
-          brew install xcodegen xcbeautify
-          xcodegen generate
+      - *project
       - name: Simulator build and screenshots
         ignore_failure: true
         script: |
@@ -28,7 +47,7 @@ workflows:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | xcbeautify
           IFS='|' read -ra devices <<< "$SIM_DEVICES"
           bash ios/tools/screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/ExoPdf.app screenshots "${devices[@]}"
-      - name: Upload to TestFlight (build number = Codemagic build number)
-        script: bash ios/tools/testflight.sh
+      - name: Upload to TestFlight (build number = upload time, always higher than the last)
+        script: BUILD_NUMBER="$(date -u +%y%m%d%H%M)" bash ios/tools/testflight.sh
     artifacts:
       - screenshots/*.png
