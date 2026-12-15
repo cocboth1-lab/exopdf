@@ -40,17 +40,20 @@ final class PdfiumDocument {
 
     init(data: Data, password: String? = nil) throws {
         _ = Self.ready
-        buffer = UnsafeMutableRawPointer.allocate(byteCount: max(data.count, 1), alignment: 16)
-        data.copyBytes(to: buffer.assumingMemoryBound(to: UInt8.self), count: data.count)
+        // PDFium reads from this memory for as long as the document is open.
+        let bytes = UnsafeMutableRawPointer.allocate(byteCount: max(data.count, 1), alignment: 16)
+        data.copyBytes(to: bytes.assumingMemoryBound(to: UInt8.self), count: data.count)
+        let size = data.count
         let doc: OpaquePointer? = if let password {
-            password.withCString { FPDF_LoadMemDocument64(buffer, data.count, $0) }
+            password.withCString { FPDF_LoadMemDocument64(bytes, size, $0) }
         } else {
-            FPDF_LoadMemDocument64(buffer, data.count, nil)
+            FPDF_LoadMemDocument64(bytes, size, nil)
         }
         guard let doc else {
-            buffer.deallocate()
+            bytes.deallocate()
             throw PdfiumError.open
         }
+        buffer = bytes
         handle = doc
     }
 
