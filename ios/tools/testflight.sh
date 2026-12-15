@@ -2,7 +2,7 @@
 # Archives the app, signs it through Apple (cloud signing with the App Store Connect API key)
 # and uploads it to App Store Connect, where it shows up in TestFlight.
 # Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's text) and BUILD_NUMBER in the environment.
-# Runs on GitHub Actions and on Codemagic.
+# Runs on Codemagic (codemagic.yaml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
