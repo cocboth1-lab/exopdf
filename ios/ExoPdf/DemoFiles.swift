@@ -41,7 +41,7 @@ enum DemoFiles {
                 }
             }
         }
-        let note = PDFAnnotation(bounds: CGRect(x: 360, y: 610, width: 190, height: 24), forType: .freeText, withProperties: nil)
+        let note = PDFAnnotation(bounds: CGRect(x: 56, y: 220, width: 260, height: 26), forType: .freeText, withProperties: nil)
         note.contents = "Great quarter, well done!"
         note.font = .systemFont(ofSize: 14, weight: .semibold)
         note.fontColor = UIColor(hex: 0xE5484D)

@@ -35,7 +35,7 @@ workflows:
     environment:
       xcode: 27.2
       vars:
-        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPhone Duo=duo"
+        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad"
     scripts:
       - *project
       - name: Simulator build and screenshots
@@ -57,7 +57,7 @@ workflows:
       groups:
         - MAIN
       vars:
-        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad|iPhone Duo=duo"
+        SIM_DEVICES: "iPhone 18 Pro Max=iphone|iPad Pro 13-inch (M5)=ipad"
     scripts:
       - *project
       - name: Simulator build and screenshots
