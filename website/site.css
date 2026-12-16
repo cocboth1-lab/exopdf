@@ -19,8 +19,12 @@ body {
   font: 17px/1.55 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-img { display: block; max-width: 100%; }
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
 a { color: var(--cobalt); }
 a:hover { color: #1F2DB0; }
 :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 6px; }
@@ -30,7 +34,7 @@ a:hover { color: #1F2DB0; }
 .bar { position: sticky; top: 0; z-index: 20; background: rgba(237, 240, 247, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
 .bar-in { display: flex; align-items: center; gap: 20px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; margin-right: auto; }
-.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; flex: none; }
 .links { display: flex; gap: 24px; font-size: 15px; font-weight: 500; }
 .links a { color: var(--ink); text-decoration: none; opacity: .8; }
 .links a:hover { opacity: 1; color: var(--ink); }
@@ -41,6 +45,7 @@ a:hover { color: #1F2DB0; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .btn:hover { color: #fff; background: #2A3150; }
 @media (max-width: 720px) { .links { display: none; } .btn { padding: 0 16px; } }
+@media (max-width: 400px) { .bar .btn { display: none; } }
 
 /* footer */
 .foot { background: var(--graphite); color: #A9AEC0; padding: 40px 0; font-size: 15px; }
@@ -137,20 +142,22 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
 .cmp h2 span { color: #6D7390; }
 .cmp .lead { color: #A9AEC0; margin: 16px auto 0; }
 .compare { position: relative; max-width: 960px; margin: 44px auto 0; border-radius: 18px; overflow: hidden; text-align: left; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 50px 100px -40px rgba(51, 70, 240, .5); }
-.pane { padding: 56px clamp(20px, 5vw, 56px) 40px; color: var(--ink); min-height: 300px; }
+.pane { padding: 60px clamp(20px, 5vw, 56px) 84px; color: var(--ink); min-height: 300px; }
 .after { background: #fff; }
 .before { position: absolute; inset: 0; background: #F6F6F3; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .tag { position: absolute; top: 18px; font-size: 13px; font-weight: 700; }
 .after .tag { right: 22px; color: var(--cobalt); }
 .before .tag { left: 22px; color: #8A90A3; }
-.doc { font: clamp(17px, 2.2vw, 21px)/1.6 "Source Serif 4", Georgia, serif; max-width: 640px; margin: 0 auto; }
+.doc { font: clamp(17px, 2.2vw, 21px)/1.6 "Source Serif 4", Georgia, serif; max-width: 640px; margin: 0 auto; text-align: center; }
 .doc b { font-size: 1.3em; font-weight: 600; }
 .doc p { margin: 10px 0 0; }
 .doc mark { background: var(--hi); color: inherit; padding: 0 3px; }
 .patch { position: relative; display: inline-block; }
 .ghosted { opacity: .3; }
 .box { position: absolute; left: -5px; top: 2px; background: #fff; border: 1px dashed #E5484D; padding: 0 5px; font: 15px/1.5 Arial, sans-serif; }
-.note { display: block; max-width: 640px; margin: 22px auto 0; font-size: 14px; }
+.note { position: absolute; bottom: 22px; max-width: 42%; font-size: 14px; line-height: 1.4; }
+.before .note { left: 22px; }
+.after .note { right: 22px; text-align: right; }
 .ok { color: #1F7A46; }
 .bad { color: #B33A3E; }
 .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; background: var(--cobalt); transform: translateX(-50%); pointer-events: none; }
@@ -188,6 +195,8 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
   .zeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
+  .pane { padding-bottom: 130px; }
+  .note { max-width: 44%; font-size: 13px; }
   .row { grid-template-columns: minmax(0, 1fr); }
   .row a { justify-self: start; }
   .fgrid { grid-template-columns: minmax(0, 1fr); }
