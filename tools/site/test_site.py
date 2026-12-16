@@ -77,6 +77,35 @@ class Site(unittest.TestCase):
     def test_light_scheme(self):
         self.assertIn("color-scheme: light", load("site.css"))
 
+    def test_home_sections(self):
+        h = load("index.html")
+        for sid in ("platforms", "compare", "features", "privacy", "download"):
+            self.assertIn(f'id="{sid}"', h, sid)
+
+    def test_home_devices(self):
+        h = load("index.html")
+        imgs = re.findall(r"<img[^>]*>", h)
+        for src in ("img/android.jpg", "img/windows.jpg", "img/duo.jpg", "img/iphone.jpg"):
+            tag = next((t for t in imgs if src in t), None)
+            self.assertIsNotNone(tag, src)
+            self.assertRegex(tag, r'alt="[^"]+"', src)
+
+    def test_store_links(self):
+        h = load("index.html")
+        for url in ALLOWED_HOSTS[2:5]:
+            self.assertIn(f'href="{url}"', h, url)
+
+    def test_compare_slider(self):
+        h = load("index.html")
+        m = re.search(r'class="compare".*?</section>', h, re.S)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(0), r'<input type="range"[^>]*aria-label="[^"]+"[^>]*value="50"')
+
+    def test_demos(self):
+        h = load("index.html")
+        for d in ("edit", "sign", "pages"):
+            self.assertIn(f'data-demo="{d}"', h, d)
+
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
         self.assertTrue(cfg.get("cleanUrls"))
