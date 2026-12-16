@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cocboth1-lab/exopdf/releases">Download</a> ·
+  <a href="#download">Download</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#become-a-tester">Become a tester</a> ·
@@ -21,7 +21,7 @@
   <a href="#become-a-tester"><img src="docs/badges/google-play.png" width="161" height="48" alt="Get it on Google Play"></a>&nbsp;&nbsp;
   <a href="https://apps.apple.com/app/id6847185782"><img src="docs/badges/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
 </p>
-<p align="center"><sub>Microsoft Store: in review. Google Play: closed testing, join as a tester to install it now. App Store: coming soon.</sub></p>
+<p align="center"><sub>Microsoft Store: available now. Google Play: closed testing, join as a tester to install it now. App Store: coming soon.</sub></p>
 
 ---
 
@@ -33,11 +33,9 @@ ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b · iPhone and iP
 
 | Platform | Get it | Needs |
 |---|---|---|
-| **Android** phones and tablets | [Google Play](#become-a-tester) (closed test, open to anyone who joins) or the APK on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Android 8.0 or newer, any processor |
+| **Android** phones and tablets | [Google Play](#become-a-tester) (closed test, open to anyone who joins) | Android 8.0 or newer, any processor |
 | **iPhone and iPad** | [App Store](https://apps.apple.com/app/id6847185782) (coming soon) | iOS 17 or newer |
-| **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN), or `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
-
-The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**. The Microsoft Store version is signed by Microsoft and doesn't show this warning.
+| **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN) | Windows 11, 64-bit |
 
 ## Become a tester
 
