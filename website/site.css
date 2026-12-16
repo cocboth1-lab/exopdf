@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light;
+  --ground: #EDF0F7;
+  --ink: #141826;
+  --mute: #4D5672;
+  --line: #D7DCE8;
+  --cobalt: #3346F0;
+  --hi: #FFD84A;
+  --graphite: #111318;
+  --tile: #FFFFFF;
+  --frame: #141826;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.55 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; }
+a { color: var(--cobalt); }
+a:hover { color: #1F2DB0; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(237, 240, 247, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+.bar-in { display: flex; align-items: center; gap: 20px; height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.links { display: flex; gap: 24px; font-size: 15px; font-weight: 500; }
+.links a { color: var(--ink); text-decoration: none; opacity: .8; }
+.links a:hover { opacity: 1; color: var(--ink); }
+.acts { display: flex; align-items: center; gap: 10px; }
+.gh { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); }
+.gh:hover { color: var(--cobalt); }
+.gh svg { width: 22px; height: 22px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; }
+.btn:hover { color: #fff; background: #2A3150; }
+@media (max-width: 720px) { .links { display: none; } .btn { padding: 0 16px; } }
+
+/* footer */
+.foot { background: var(--graphite); color: #A9AEC0; padding: 40px 0; font-size: 15px; }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.foot a { color: #E6E9F2; text-decoration: none; }
+.foot a:hover { color: #fff; text-decoration: underline; }
+
+/* long text pages */
+.legal { max-width: 70ch; margin: 0 auto; padding: 56px 24px 96px; }
+.legal h1 { font-size: clamp(36px, 6vw, 52px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 8px; }
+.legal .date { color: var(--mute); margin: 0 0 32px; }
+.legal h2 { font-size: 24px; letter-spacing: -.01em; margin: 40px 0 10px; }
+.legal p, .legal li { color: #2B3146; }
+.legal ul { padding-left: 22px; }
+.legal details { background: var(--tile); border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
+.legal summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.legal pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; color: #2B3146; max-height: 420px; overflow: auto; }
+
+/* 404 */
+.lost { min-height: 60vh; display: grid; place-content: center; text-align: center; padding: 80px 24px; }
+.lost h1 { font-size: clamp(40px, 8vw, 72px); letter-spacing: -.035em; margin: 0 0 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
