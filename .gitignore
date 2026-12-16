@@ -27,3 +27,6 @@ ios/Vendor/
 ios/*.xcodeproj/
 ios/ExoPdf/Info.plist
 screenshots/
+
+# Python
+__pycache__/
