@@ -106,6 +106,25 @@ class Site(unittest.TestCase):
         for d in ("edit", "sign", "pages"):
             self.assertIn(f'data-demo="{d}"', h, d)
 
+    def test_privacy_matches(self):
+        with open(os.path.join(ROOT, "PRIVACY.md"), encoding="utf-8") as f:
+            md = f.read()
+        h = load("privacy.html")
+        date = re.search(r"_Last updated: (.+?)_", md).group(1)
+        self.assertIn(date, h)
+        for heading in re.findall(r"^## (.+)$", md, re.M):
+            self.assertIn(heading.strip(), h, heading)
+
+    def test_terms(self):
+        h = load("terms.html")
+        for needle in ("free", "as is", "Maldives", "saanifu@gmail.com"):
+            self.assertIn(needle, h, needle)
+
+    def test_licenses(self):
+        h = load("licenses.html")
+        for needle in ("PDFium", "PDFsharp", "pdfbox", "Schibsted Grotesk", "Apache License", "SIL Open Font License"):
+            self.assertIn(needle, h, needle)
+
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
         self.assertTrue(cfg.get("cleanUrls"))
