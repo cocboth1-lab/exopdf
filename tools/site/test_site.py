@@ -159,6 +159,14 @@ class Site(unittest.TestCase):
         row = re.search(r'<div class="row"><b>iPhone, iPad and Mac</b>.*?</div>', h, re.S).group(0)
         self.assertIn("Coming soon", row)
 
+    def test_play_link_is_the_test_signup(self):
+        h = load("index.html")
+        badge = re.search(r'<a href="([^"]+)"><img src="/img/badge-play.png"', h)
+        self.assertEqual(badge.group(1), "https://play.google.com/apps/testing/app.exopdf")
+        row = re.search(r'<div class="row"><b>Android</b>.*?</div>', h, re.S).group(0)
+        self.assertIn(">Join the test</a>", row)
+        self.assertIn("Become a tester", row)
+
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
         self.assertTrue(cfg.get("cleanUrls"))
