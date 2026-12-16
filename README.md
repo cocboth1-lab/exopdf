@@ -35,7 +35,7 @@ ExoPdf is in **public beta**. Android 0.0.11b · Windows 0.7.0b · iPhone and iP
 |---|---|---|
 | **Android** phones and tablets | [Google Play](#become-a-tester) (closed test, open to anyone who joins) or the APK on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Android 8.0 or newer, any processor |
 | **iPhone and iPad** | [App Store](https://apps.apple.com/app/id6847185782) (coming soon) | iOS 17 or newer |
-| **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN) (in review), or `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
+| **Windows** | [Microsoft Store](https://apps.microsoft.com/detail/9PH3PK3TSGKN), or `ExoPdf-Setup.exe` or the portable zip on [Releases](https://github.com/cocboth1-lab/exopdf/releases) | Windows 11, 64-bit |
 
 The Windows installer isn't code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**. The Microsoft Store version is signed by Microsoft and doesn't show this warning.
 
