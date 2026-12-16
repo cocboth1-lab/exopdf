@@ -125,6 +125,40 @@ class Site(unittest.TestCase):
         for needle in ("PDFium", "PDFsharp", "pdfbox", "Schibsted Grotesk", "Apache License", "SIL Open Font License"):
             self.assertIn(needle, h, needle)
 
+    # Final review fixes
+    def test_fonts_self_hosted(self):
+        for p in PAGES:
+            h = load(p)
+            self.assertNotIn("fonts.googleapis", h, p)
+            self.assertNotIn("fonts.gstatic", h, p)
+        css = load("site.css")
+        m = re.search(r'@font-face\s*{[^}]*url\("?(/fonts/[^")]+)', css)
+        self.assertIsNotNone(m)
+        self.assertTrue(os.path.isfile(os.path.join(SITE, m.group(1).lstrip("/"))))
+
+    def test_android_is_app_screen(self):
+        from PIL import Image
+        im = Image.open(os.path.join(SITE, "img", "android.jpg")).convert("RGB").resize((54, 96))
+        px = list(im.getdata())
+        cobalt = sum(1 for r, g, b in px if b > 200 and r < 110 and g < 130)
+        self.assertLess(cobalt / len(px), 0.05)
+
+    def test_tiles_single_column_on_large_phones(self):
+        m = re.search(r"@media \(max-width: 480px\) \{([^@]*)\}", load("site.css"))
+        self.assertIsNotNone(m)
+        self.assertIn(".tiles { grid-template-columns: minmax(0, 1fr); }", m.group(1))
+
+    def test_slider_follows_pointer(self):
+        js = load("site.js")
+        self.assertIn("pointerdown", js)
+        self.assertIn("pointermove", js)
+        self.assertIn("range.value =", js)
+
+    def test_app_store_marked_in_review(self):
+        h = load("index.html")
+        row = re.search(r'<div class="row"><b>iPhone, iPad and Mac</b>.*?</div>', h, re.S).group(0)
+        self.assertIn("Coming soon", row)
+
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
         self.assertTrue(cfg.get("cleanUrls"))

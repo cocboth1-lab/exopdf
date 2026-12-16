@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk.woff") format("woff");
+  font-weight: 400 900;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --ground: #EDF0F7;
@@ -110,7 +116,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
 .tile.dark { background: var(--ink); color: #fff; }
 .tile.dark p { color: #B4B9C9; }
 .demo { height: 92px; border-radius: 14px; background: #F4F6FB; display: grid; place-items: center; overflow: hidden; }
-.edit { font: 20px/1.3 "Source Serif 4", Georgia, serif; }
+.edit { font: 20px/1.3 Georgia, "Times New Roman", serif; }
 .edit .old { position: relative; text-decoration: none; color: #9AA0B3; }
 .edit .old::after { content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; background: #E5484D; transform-origin: left; }
 .edit .new { background: linear-gradient(var(--hi), var(--hi)) no-repeat 0 0 / 100% 100%; padding: 0 3px; }
@@ -148,7 +154,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
 .tag { position: absolute; top: 18px; font-size: 13px; font-weight: 700; }
 .after .tag { right: 22px; color: var(--cobalt); }
 .before .tag { left: 22px; color: #8A90A3; }
-.doc { font: clamp(17px, 2.2vw, 21px)/1.6 "Source Serif 4", Georgia, serif; max-width: 640px; margin: 0 auto; text-align: center; }
+.doc { font: clamp(17px, 2.2vw, 21px)/1.6 Georgia, "Times New Roman", serif; max-width: 640px; margin: 0 auto; text-align: center; }
 .doc b { font-size: 1.3em; font-weight: 600; }
 .doc p { margin: 10px 0 0; }
 .doc mark { background: var(--hi); color: inherit; padding: 0 3px; }
@@ -162,6 +168,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
 .bad { color: #B33A3E; }
 .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; background: var(--cobalt); transform: translateX(-50%); pointer-events: none; }
 .handle svg { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; padding: 12px; border-radius: 50%; background: var(--cobalt); transform: translate(-50%, -50%); fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 6px 18px rgba(51, 70, 240, .55); }
+.compare { touch-action: pan-y; cursor: ew-resize; }
 .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .compare:focus-within { outline: 3px solid var(--hi); outline-offset: 4px; }
 .hint { color: #7D8299; font-size: 14px; margin: 18px 0 0; }
@@ -202,7 +209,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
   .fgrid { grid-template-columns: minmax(0, 1fr); }
   .badges img { height: 42px; }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .tiles { grid-template-columns: minmax(0, 1fr); }
 }
 
