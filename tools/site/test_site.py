@@ -13,7 +13,6 @@ ALLOWED_HOSTS = (
     "https://fonts.gstatic.com",
     "https://apps.microsoft.com/detail/9PH3PK3TSGKN",
     "https://play.google.com/store/apps/details?id=app.exopdf",
-    "https://play.google.com/apps/testing/app.exopdf",
     "https://apps.apple.com/app/id6847185782",
     GITHUB,
     "https://shanif.app",
@@ -155,19 +154,11 @@ class Site(unittest.TestCase):
         self.assertIn("pointermove", js)
         self.assertIn("range.value =", js)
 
-    def test_app_store_marked_in_review(self):
+    def test_written_for_launch(self):
+        # The site goes public only after every store has approved the app.
         h = load("index.html")
-        row = re.search(r'<div class="row"><b>iPhone, iPad and Mac</b>.*?</div>', h, re.S).group(0)
-        self.assertIn("Coming soon", row)
-
-    def test_play_links_open_the_store_app(self):
-        h = load("index.html")
-        store = "https://play.google.com/store/apps/details?id=app.exopdf"
-        badge = re.search(r'<a href="([^"]+)"><img src="/img/badge-play.png"', h)
-        self.assertEqual(badge.group(1), store)
-        row = re.search(r'<div class="row"><b>Android</b>.*?</div>', h, re.S).group(0)
-        self.assertIn(f'<a href="{store}">Google Play</a>', row)
-        self.assertIn('href="https://play.google.com/apps/testing/app.exopdf"', row)
+        for phrase in ("closed test", "join the test", "Coming soon", "in review", "apps/testing"):
+            self.assertNotIn(phrase.lower(), h.lower(), phrase)
 
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
