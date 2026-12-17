@@ -157,7 +157,8 @@ class Site(unittest.TestCase):
     def test_written_for_launch(self):
         # The site goes public only after every store has approved the app.
         h = load("index.html")
-        for phrase in ("closed test", "join the test", "Coming soon", "in review", "apps/testing"):
+        self.assertIn('Found a bug? Tell us: <a href="https://github.com/cocboth1-lab/exopdf/issues">', h)
+        for phrase in ("closed test", "join the test", "Coming soon", "in review", "apps/testing", "public beta"):
             self.assertNotIn(phrase.lower(), h.lower(), phrase)
 
     def test_vercel(self):
