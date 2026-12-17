@@ -193,7 +193,8 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 10px 28px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .row b { font-size: 21px; letter-spacing: -.015em; }
 .row span { color: var(--mute); }
-.row a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.row span a { color: var(--cobalt); }
+.row > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .beta { color: var(--mute); font-size: 15px; margin-top: 22px; }
 
 @media (max-width: 900px) {
@@ -205,7 +206,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -.035
   .pane { padding-bottom: 130px; }
   .note { max-width: 44%; font-size: 13px; }
   .row { grid-template-columns: minmax(0, 1fr); }
-  .row a { justify-self: start; }
+  .row > a { justify-self: start; }
   .fgrid { grid-template-columns: minmax(0, 1fr); }
   .badges img { height: 42px; }
 }

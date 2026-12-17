@@ -12,6 +12,7 @@ ALLOWED_HOSTS = (
     "https://fonts.googleapis.com",
     "https://fonts.gstatic.com",
     "https://apps.microsoft.com/detail/9PH3PK3TSGKN",
+    "https://play.google.com/store/apps/details?id=app.exopdf",
     "https://play.google.com/apps/testing/app.exopdf",
     "https://apps.apple.com/app/id6847185782",
     GITHUB,
@@ -159,13 +160,14 @@ class Site(unittest.TestCase):
         row = re.search(r'<div class="row"><b>iPhone, iPad and Mac</b>.*?</div>', h, re.S).group(0)
         self.assertIn("Coming soon", row)
 
-    def test_play_link_is_the_test_signup(self):
+    def test_play_links_open_the_store_app(self):
         h = load("index.html")
+        store = "https://play.google.com/store/apps/details?id=app.exopdf"
         badge = re.search(r'<a href="([^"]+)"><img src="/img/badge-play.png"', h)
-        self.assertEqual(badge.group(1), "https://play.google.com/apps/testing/app.exopdf")
+        self.assertEqual(badge.group(1), store)
         row = re.search(r'<div class="row"><b>Android</b>.*?</div>', h, re.S).group(0)
-        self.assertIn(">Join the test</a>", row)
-        self.assertIn("Become a tester", row)
+        self.assertIn(f'<a href="{store}">Google Play</a>', row)
+        self.assertIn('href="https://play.google.com/apps/testing/app.exopdf"', row)
 
     def test_vercel(self):
         cfg = json.loads(load("vercel.json"))
