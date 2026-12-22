@@ -2,6 +2,9 @@
 {
   "name": "exopdf-site",
   "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "exopdf.shanif.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./website",
     // /privacy serves privacy.html, like Vercel's cleanUrls.
