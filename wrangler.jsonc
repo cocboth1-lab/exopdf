@@ -1,0 +1,12 @@
+// Cloudflare Workers: serves the static site in website/ (no build step, no Worker code).
+{
+  "name": "exopdf-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./website",
+    // /privacy serves privacy.html, like Vercel's cleanUrls.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get website/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}
