@@ -348,6 +348,9 @@ final class EditorModel: ObservableObject {
             a.color = .clear
             a.border = border(0)
             page.addAnnotation(a)
+            // Ready to move or resize straight away, instead of starting another text box.
+            tool = .select
+            selected = a
         }
     }
 
@@ -386,6 +389,21 @@ final class EditorModel: ObservableObject {
 
     func move(_ a: PDFAnnotation, by delta: CGSize) {
         a.bounds = a.bounds.offsetBy(dx: delta.width, dy: delta.height)
+    }
+
+    /// Comments whose box can be resized freely. Ink and lines keep their drawn shape, so they only move.
+    static func isResizable(_ a: PDFAnnotation) -> Bool {
+        ["FreeText", "Square", "Circle", "Stamp"].contains(a.type ?? "")
+    }
+
+    /// Resizing a comment: the new box in page space. Text boxes keep their font and re-wrap.
+    func resize(_ a: PDFAnnotation, to rect: CGRect) {
+        a.bounds = rect.standardized
+    }
+
+    /// PDFKit redraws an annotation reliably when it's put back on its page.
+    func refresh(_ a: PDFAnnotation) {
+        if let page = a.page { page.removeAnnotation(a); page.addAnnotation(a) }
     }
 
     // MARK: Pictures (signatures, stamps, images)

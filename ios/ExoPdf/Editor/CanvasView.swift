@@ -18,6 +18,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var moving: PDFAnnotation?
     private var lastPagePoint: CGPoint?
 
+    /// Frame and handles around the selected comment.
+    private let selectionFrame = SelectionFrame()
+    private var framed: PDFAnnotation?
+    private var frameLink: CADisplayLink?
+    private var resizeStart: CGRect?
+
     init(model: EditorModel) {
         self.model = model
         super.init(frame: .zero)
@@ -39,6 +45,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         preview.lineJoin = .round
         overlay.layer.addSublayer(preview)
         addSubview(overlay)
+
+        selectionFrame.isHidden = true
+        for h in selectionFrame.handles {
+            h.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(resizeComment(_:))))
+        }
+        addSubview(selectionFrame)
 
         placementView.isUserInteractionEnabled = true
         placementView.contentMode = .scaleAspectFit
@@ -73,7 +85,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    deinit { NotificationCenter.default.removeObserver(self) }
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        frameLink?.invalidate()
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -85,8 +100,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     // MARK: State from the model
 
-    func update(tool: Tool, twoUp: Bool, placement: Placement?) {
+    func update(tool: Tool, twoUp: Bool, placement: Placement?, selected: PDFAnnotation?) {
         overlay.isUserInteractionEnabled = tool.usesOverlay && placement == nil
+        showFrame(for: tool == .select && placement == nil ? selected : nil)
         let mode: PDFDisplayMode = twoUp ? .twoUpContinuous : .singlePageContinuous
         if pdfView.displayMode != mode {
             let keep = pdfView.currentPage
@@ -229,17 +245,74 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             model.move(a, by: CGSize(width: q.x - last.x, height: q.y - last.y))
             lastPagePoint = q
         default:
+            if let a = moving { model.refresh(a) }
             moving = nil
             lastPagePoint = nil
         }
     }
 
+    // MARK: Selection frame and free resizing
+
+    private func showFrame(for a: PDFAnnotation?) {
+        framed = a
+        guard a != nil else {
+            selectionFrame.isHidden = true
+            frameLink?.invalidate()
+            frameLink = nil
+            return
+        }
+        selectionFrame.isHidden = false
+        selectionFrame.showsHandles = a.map(EditorModel.isResizable) ?? false
+        bringSubviewToFront(selectionFrame)
+        if !placementView.isHidden { bringSubviewToFront(placementView) }
+        if frameLink == nil {
+            // Follows the comment while the page scrolls and zooms.
+            let link = CADisplayLink(target: self, selector: #selector(placeFrame))
+            link.add(to: .main, forMode: .common)
+            frameLink = link
+        }
+        placeFrame()
+    }
+
+    @objc private func placeFrame() {
+        guard let a = framed, let page = a.page else { selectionFrame.isHidden = true; return }
+        let r = pdfView.convert(a.bounds, from: page)
+        selectionFrame.frame = convert(r, from: pdfView).insetBy(dx: -SelectionFrame.pad, dy: -SelectionFrame.pad)
+    }
+
+    @objc private func resizeComment(_ g: UIPanGestureRecognizer) {
+        guard let model, let a = framed, let page = a.page, let handle = g.view as? SelectionFrame.Handle else { return }
+        switch g.state {
+        case .began:
+            model.beginMove()
+            resizeStart = convert(pdfView.convert(a.bounds, from: page), from: pdfView)
+        case .changed:
+            guard let r0 = resizeStart else { return }
+            let d = g.translation(in: self)
+            var minX = r0.minX, minY = r0.minY, maxX = r0.maxX, maxY = r0.maxY
+            if handle.edges.contains(.left) { minX += d.x }
+            if handle.edges.contains(.right) { maxX += d.x }
+            if handle.edges.contains(.top) { minY += d.y }
+            if handle.edges.contains(.bottom) { maxY += d.y }
+            let least: CGFloat = 24
+            if maxX - minX < least { if handle.edges.contains(.left) { minX = maxX - least } else { maxX = minX + least } }
+            if maxY - minY < least { if handle.edges.contains(.top) { minY = maxY - least } else { maxY = minY + least } }
+            let screen = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+            model.resize(a, to: pdfView.convert(convert(screen, to: pdfView), to: page))
+            placeFrame()
+        default:
+            resizeStart = nil
+            model.refresh(a)
+        }
+    }
+
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g is UIPanGestureRecognizer, g.view === pdfView else { return true }
-        // Only start a move on the comment that's already selected; otherwise let the page scroll.
-        guard let model, model.tool == .select, let selected = model.selected,
-              comment(at: g.location(in: pdfView)) === selected else { return false }
-        moving = selected
+        // A drag that starts on a comment moves it (and selects it); anywhere else the page scrolls.
+        guard let model, model.tool == .select, model.placing == nil,
+              let a = comment(at: g.location(in: pdfView)) else { return false }
+        moving = a
+        if model.selected !== a { model.select(a) }
         return true
     }
 
@@ -312,6 +385,69 @@ struct CanvasRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> CanvasView { CanvasView(model: model) }
 
     func updateUIView(_ view: CanvasView, context: Context) {
-        view.update(tool: model.tool, twoUp: twoUp, placement: model.placing)
+        view.update(tool: model.tool, twoUp: twoUp, placement: model.placing, selected: model.selected)
+    }
+}
+
+/// A thin outline around the selected comment, with 8 handles for free resizing.
+/// Only the handles take touches, so drags on the comment itself still move it.
+final class SelectionFrame: UIView {
+    static let pad: CGFloat = 4
+
+    final class Handle: UIView {
+        let edges: UIRectEdge
+        init(edges: UIRectEdge) {
+            self.edges = edges
+            super.init(frame: CGRect(x: 0, y: 0, width: 32, height: 32))
+            let dot = UIView(frame: CGRect(x: 9, y: 9, width: 14, height: 14))
+            dot.backgroundColor = .white
+            dot.layer.cornerRadius = 7
+            dot.layer.borderColor = UIColor(hex: 0x3346F0).cgColor
+            dot.layer.borderWidth = 2
+            dot.isUserInteractionEnabled = false
+            addSubview(dot)
+            accessibilityLabel = "Resize"
+            isAccessibilityElement = true
+        }
+        required init?(coder: NSCoder) { fatalError("not used") }
+    }
+
+    let handles: [Handle] = [
+        Handle(edges: [.top, .left]), Handle(edges: .top), Handle(edges: [.top, .right]), Handle(edges: .right),
+        Handle(edges: [.bottom, .right]), Handle(edges: .bottom), Handle(edges: [.bottom, .left]), Handle(edges: .left),
+    ]
+    var showsHandles = true { didSet { handles.forEach { $0.isHidden = !showsHandles } } }
+    private let outline = CAShapeLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        outline.fillColor = UIColor.clear.cgColor
+        outline.strokeColor = UIColor(hex: 0x3346F0).cgColor
+        outline.lineWidth = 1.5
+        outline.lineDashPattern = [5, 3]
+        layer.addSublayer(outline)
+        handles.forEach(addSubview)
+    }
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let r = bounds.insetBy(dx: Self.pad, dy: Self.pad)
+        outline.frame = bounds
+        outline.path = UIBezierPath(rect: r).cgPath
+        let xs = [r.minX, r.midX, r.maxX], ys = [r.minY, r.midY, r.maxY]
+        let spots = [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 1)]
+        for (h, (i, j)) in zip(handles, spots) { h.center = CGPoint(x: xs[i], y: ys[j]) }
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard showsHandles, !isHidden else { return nil }
+        for h in handles where !h.isHidden && h.frame.contains(point) { return h }
+        return nil
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        handles.contains { !$0.isHidden && $0.frame.contains(point) }
     }
 }
