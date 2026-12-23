@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://exopdf.shanif.app">Website</a> ·
+  <a href="https://exopdf.shanif.dev">Website</a> ·
   <a href="#download">Download</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#become-a-tester">Become a tester</a> ·
   <a href="#build-it-yourself">Build</a> ·
-  <a href="https://exopdf.shanif.app/privacy">Privacy</a>
+  <a href="https://exopdf.shanif.dev/privacy">Privacy</a>
 </p>
 
 <p align="center">
@@ -102,7 +102,7 @@ You can leave the test at any time from the same link.
 
 ## Privacy
 
-ExoPdf has no servers. The Android app doesn't even request internet access, so your documents can't leave the device unless you share them yourself. Recent files, your signature and settings are kept in the app's own storage. Details in the [privacy policy](https://exopdf.shanif.app/privacy).
+ExoPdf has no servers. The Android app doesn't even request internet access, so your documents can't leave the device unless you share them yourself. Recent files, your signature and settings are kept in the app's own storage. Details in the [privacy policy](https://exopdf.shanif.dev/privacy).
 
 ## Build it yourself
 

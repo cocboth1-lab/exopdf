@@ -30,3 +30,6 @@ screenshots/
 
 # Python
 __pycache__/
+
+# Wrangler (Cloudflare) local state
+.wrangler/

@@ -37,7 +37,7 @@ The iPhone and iPad app works offline and contains no analytics, advertising or 
 
 ## This website
 
-The ExoPdf website (exopdf.shanif.app) has no accounts, cookies, analytics or advertising. It is hosted by Vercel, which keeps standard server logs, such as IP address and browser type, to deliver and protect the site. Everything on it, fonts included, comes from that one site.
+The ExoPdf website (exopdf.shanif.dev) has no accounts, cookies, analytics or advertising. It is hosted by Cloudflare, which keeps standard server logs, such as IP address and browser type, to deliver and protect the site. Everything on it, fonts included, comes from that one site.
 
 ## Children
 

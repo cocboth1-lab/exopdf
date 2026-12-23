@@ -15,8 +15,7 @@ ALLOWED_HOSTS = (
     "https://play.google.com/store/apps/details?id=app.exopdf",
     "https://apps.apple.com/app/id6847185782",
     GITHUB,
-    "https://shanif.app",
-    "https://exopdf.shanif.app",
+    "https://exopdf.shanif.dev",
 )
 
 
