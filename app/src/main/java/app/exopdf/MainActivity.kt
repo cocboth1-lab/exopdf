@@ -1,5 +1,6 @@
 package app.exopdf
 
+import app.exopdf.books.isBook
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -33,14 +34,22 @@ enum class Tab { HOME, FILES, TOOLS, STARRED }
 
 data class EditorRoute(val source: EditorSource, val action: StartAction, val key: Long = newId())
 
-class AppViewModel : ViewModel() {
+class AppViewModel(app: Application) : androidx.lifecycle.AndroidViewModel(app) {
     var tab by mutableStateOf(Tab.HOME)
     var editor by mutableStateOf<EditorRoute?>(null)
         private set
 
-    fun open(uri: Uri, action: StartAction = StartAction.NONE) { editor = EditorRoute(EditorSource.Open(uri), action) }
+    /** An eBook or comic being read. */
+    var book by mutableStateOf<Uri?>(null)
+        private set
+
+    fun open(uri: Uri, action: StartAction = StartAction.NONE) {
+        if (action == StartAction.NONE && getApplication<Application>().isBook(uri)) { book = uri; return }
+        editor = EditorRoute(EditorSource.Open(uri), action)
+    }
     fun newBlank() { editor = EditorRoute(EditorSource.Blank, StartAction.NONE) }
     fun close() { editor = null }
+    fun closeBook() { book = null }
 }
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +89,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppRoot(appVm: AppViewModel) {
+    appVm.book?.let { u -> key(u) { app.exopdf.books.BookReaderScreen(u, onClose = { appVm.closeBook() }) }; return }
     val route = appVm.editor
     if (route == null) {
         MainTabs(appVm)

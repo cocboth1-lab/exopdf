@@ -1,5 +1,6 @@
 package app.exopdf.home
 
+import app.exopdf.books.OPEN_TYPES
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -97,9 +98,9 @@ fun MainTabs(appVm: AppViewModel) {
           // On tablets and unfolded phones, keep lists to a readable width.
           Box(Modifier.widthIn(max = 760.dp).fillMaxSize()) {
             when (appVm.tab) {
-                Tab.HOME -> HomeScreen(appVm, runner, onOpen = { openPdf.launch(arrayOf("application/pdf")) }, onSettings = { showSettings = true })
-                Tab.FILES -> FilesScreen(appVm, onBrowse = { openPdf.launch(arrayOf("application/pdf")) }, starredOnly = false)
-                Tab.STARRED -> FilesScreen(appVm, onBrowse = { openPdf.launch(arrayOf("application/pdf")) }, starredOnly = true)
+                Tab.HOME -> HomeScreen(appVm, runner, onOpen = { openPdf.launch(OPEN_TYPES) }, onSettings = { showSettings = true })
+                Tab.FILES -> FilesScreen(appVm, onBrowse = { openPdf.launch(OPEN_TYPES) }, starredOnly = false)
+                Tab.STARRED -> FilesScreen(appVm, onBrowse = { openPdf.launch(OPEN_TYPES) }, starredOnly = true)
                 Tab.TOOLS -> ToolsScreen(runner)
             }
           }
@@ -449,6 +450,7 @@ private fun ToolsScreen(runner: ToolRunner) {
             ToolItem("PDF to Word", Ph.fileDoc, FileTool.TO_WORD),
             ToolItem("PDF to Excel", Ph.fileXls, FileTool.TO_EXCEL),
             ToolItem("Images to PDF", Ph.images, FileTool.IMAGES),
+            ToolItem("eBook or comic to PDF", Ph.bookOpenText, FileTool.BOOK_TO_PDF),
             ToolItem("PDF to images", Ph.image, FileTool.TO_IMAGES),
             ToolItem("Merge", Ph.stack, FileTool.MERGE),
             ToolItem("Compress", Ph.arrowsIn, FileTool.COMPRESS),

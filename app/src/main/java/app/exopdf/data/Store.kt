@@ -103,6 +103,15 @@ class Store(private val ctx: Context) {
         prefs.edit().putString("appearance", v).apply()
     }
 
+    /** eBook reading: text size in sp and paper colour. */
+    var bookTextSize by mutableStateOf(prefs.getFloat("bookTextSize", 18f))
+        private set
+    var bookPaper by mutableStateOf(prefs.getString("bookPaper", "WHITE") ?: "WHITE")
+        private set
+
+    fun updateBookTextSize(v: Float) { bookTextSize = v; prefs.edit().putFloat("bookTextSize", v).apply() }
+    fun updateBookPaper(v: String) { bookPaper = v; prefs.edit().putString("bookPaper", v).apply() }
+
     fun updateAmoled(v: Boolean) {
         amoled = v
         prefs.edit().putBoolean("amoled", v).apply()

@@ -1,5 +1,9 @@
 package app.exopdf.home
 
+import app.exopdf.books.BOOK_TYPES
+import app.exopdf.books.BookToPdf
+import app.exopdf.books.cacheCopy
+import app.exopdf.books.nameOf
 import app.exopdf.pdf.writeReplacing
 import android.content.Context
 import android.graphics.Bitmap
@@ -36,7 +40,7 @@ import java.io.File
 data class MergeItem(val uri: Uri, val name: String, val size: Long, val pages: Int?, val thumb: Bitmap?)
 
 enum class FileTool(val opens: StartAction? = null) {
-    TO_WORD, TO_EXCEL, OCR, MERGE, IMAGES, COMPRESS, PROTECT, STRIP, FLATTEN, REPAIR, TO_IMAGES, FIELDS, PROPERTIES, SOURCE, REDACT,
+    TO_WORD, TO_EXCEL, OCR, MERGE, IMAGES, BOOK_TO_PDF, COMPRESS, PROTECT, STRIP, FLATTEN, REPAIR, TO_IMAGES, FIELDS, PROPERTIES, SOURCE, REDACT,
     // Tools that open the file in the editor, ready to use.
     FIND(StartAction.FIND), BOOKMARKS(StartAction.BOOKMARKS), LINKS(StartAction.LINKS), STAMPS(StartAction.STAMPS),
     COMMENTS(StartAction.COMMENTS), FORMS(StartAction.FORMS), HEADER(StartAction.HEADER), BATES(StartAction.BATES),
@@ -66,6 +70,7 @@ class ToolRunner(private val ctx: Context, private val scope: CoroutineScope, pr
     internal lateinit var launchPdf: () -> Unit
     internal lateinit var launchPdfs: () -> Unit
     internal lateinit var launchImages: () -> Unit
+    internal lateinit var launchBook: () -> Unit
     internal lateinit var launchCreate: (String) -> Unit
     internal lateinit var launchCreateOffice: (OfficeFormat, String) -> Unit
     internal lateinit var launchTree: () -> Unit
@@ -75,6 +80,7 @@ class ToolRunner(private val ctx: Context, private val scope: CoroutineScope, pr
         when (tool) {
             FileTool.MERGE -> { mergeItems.clear(); launchPdf() }
             FileTool.IMAGES -> launchImages()
+            FileTool.BOOK_TO_PDF -> launchBook()
             else -> launchPdf()
         }
     }
@@ -188,6 +194,15 @@ class ToolRunner(private val ctx: Context, private val scope: CoroutineScope, pr
         mergeItems.clear()
     }
 
+    internal fun onBookPicked(uri: Uri?) {
+        uri ?: return
+        val name = ctx.nameOf(uri)
+        process("Converting", name.substringBeforeLast('.') + ".pdf") {
+            val f = ctx.cacheCopy(uri)
+            try { BookToPdf.convert(ctx, f, name) { busy = it } } finally { f.delete() }
+        }
+    }
+
     internal fun onImagesPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
         process("Building PDF", "Images.pdf") {
@@ -268,6 +283,7 @@ fun rememberToolRunner(appVm: AppViewModel): ToolRunner {
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { runner.onPdfPicked(it) }
     val pdfs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { runner.onPdfsPicked(it) }
     val images = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { runner.onImagesPicked(it) }
+    val book = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { runner.onBookPicked(it) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { runner.onCreated(it) }
     val docx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(OfficeFormat.WORD.mime)) { runner.onCreated(it) }
     val xlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(OfficeFormat.EXCEL.mime)) { runner.onCreated(it) }
@@ -275,6 +291,7 @@ fun rememberToolRunner(appVm: AppViewModel): ToolRunner {
     runner.launchPdf = { pdf.launch(arrayOf("application/pdf")) }
     runner.launchPdfs = { pdfs.launch(arrayOf("application/pdf")) }
     runner.launchImages = { images.launch("image/*") }
+    runner.launchBook = { book.launch(BOOK_TYPES) }
     runner.launchCreate = { create.launch(it) }
     runner.launchCreateOffice = { f, name -> if (f == OfficeFormat.WORD) docx.launch(name) else xlsx.launch(name) }
     runner.launchTree = { tree.launch(null) }
