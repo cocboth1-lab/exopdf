@@ -25,6 +25,11 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var cl = Environment.GetCommandLineArgs();
+        if (cl.Length > 2 && cl[1] == "--selftest-books")
+        {
+            _ = System.Threading.Tasks.Task.Run(async () => Environment.Exit(await SelfTest.RunBooks(cl[2])));
+            return;
+        }
         if (cl.Length > 2 && cl[1] == "--selftest")
         {
             _ = System.Threading.Tasks.Task.Run(async () =>

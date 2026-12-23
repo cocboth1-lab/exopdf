@@ -25,6 +25,8 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <!-- Comic archives: zip, rar (incl. RAR 5), 7z, tar. MIT. -->
+    <PackageReference Include="SharpCompress" Version="0.38.0" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />

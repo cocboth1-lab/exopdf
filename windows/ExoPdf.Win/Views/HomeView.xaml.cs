@@ -134,7 +134,7 @@ public sealed partial class HomeView : UserControl
             ("New blank", "Ctrl N", Ph.FilePlus, () => _ = Host.Tools.Run("new")),
             ("Merge", "Join PDFs", Ph.ArrowsMerge, () => _ = Host.Tools.Run("merge")),
             ("Images to PDF", "JPG, PNG, HEIC", Ph.Images, () => _ = Host.Tools.Run("images")),
-            ("To Word", "Editable .docx", Ph.FileDoc, () => _ = Host.Tools.Run("word")),
+            ("PDF to Word", "Editable .docx", Ph.FileDoc, () => _ = Host.Tools.Run("word")),
             ("Read scans", "Offline OCR", Ph.Scan, () => _ = Host.Tools.Run("ocr")),
         ];
         for (int i = 0; i < items.Length; i++)
@@ -444,7 +444,7 @@ public sealed partial class HomeView : UserControl
         });
         (string Group, (string Label, string Glyph, string Key)[] Items)[] groups =
         [
-            ("Convert", [("To Word", Ph.FileDoc, "word"), ("To Excel", Ph.FileXls, "excel"), ("Office to PDF", Ph.FilePpt, "office"), ("Images to PDF", Ph.Images, "images"), ("To images", Ph.Image, "toimages"), ("To text", Ph.FileText, "text"), ("New blank", Ph.FilePlus, "new")]),
+            ("Convert", [("PDF to Word", Ph.FileDoc, "word"), ("PDF to Excel", Ph.FileXls, "excel"), ("Office to PDF", Ph.FilePpt, "office"), ("Images to PDF", Ph.Images, "images"), ("eBook or comic to PDF", Ph.BookOpen, "book"), ("PDF to images", Ph.Image, "toimages"), ("PDF to text", Ph.FileText, "text"), ("New blank", Ph.FilePlus, "new")]),
             ("Organise", [("Merge", Ph.ArrowsMerge, "merge"), ("Split", Ph.Scissors, "split"), ("Compress", Ph.ArrowsInSimple, "compress"), ("Pages", Ph.SquaresFour, "pages"), ("Interleave", Ph.Shuffle, "interleave"), ("Resize pages", Ph.Resize, "resize"),
                 ("Crop pages", Ph.Crop, "crop"), ("Header and footer", Ph.Rows, "headerfooter"), ("Page numbers", Ph.ListNumbers, "numbers"), ("Bates numbering", Ph.Hash, "bates"), ("Watermark", Ph.Stamp, "watermark"), ("Background", Ph.PaintBucket, "background")]),
             ("Protect", [("Redact", Ph.Rectangle, "redact"), ("Password and limits", Ph.Lock, "password"), ("Strip metadata", Ph.Info, "strip"), ("Flatten", Ph.Stack, "flatten"), ("Repair", Ph.Wrench, "repair")]),

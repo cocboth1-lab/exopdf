@@ -235,6 +235,7 @@ public sealed partial class MainWindow : Window
     {
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary, ViewMode = PickerViewMode.List };
         picker.FileTypeFilter.Add(".pdf");
+        foreach (var e in Books.Extensions) picker.FileTypeFilter.Add(e);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, Hwnd);
         var files = await picker.PickMultipleFilesAsync();
         foreach (var f in files) await OpenPath(f.Path);
@@ -253,6 +254,12 @@ public sealed partial class MainWindow : Window
         if (!File.Exists(path))
         {
             Toast($"{Path.GetFileName(path)} isn't there any more. It may have been moved or deleted.");
+            return null;
+        }
+        // eBooks and comics open in a reader window of their own.
+        if (Books.IsBookFile(path) || Books.Detect(path) is BookFormat.Epub or BookFormat.Comic)
+        {
+            new BookWindow(this, path).Activate();
             return null;
         }
 
@@ -329,13 +336,13 @@ public sealed partial class MainWindow : Window
         if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         var items = await e.DataView.GetStorageItemsAsync();
         var files = items.OfType<StorageFile>().ToList();
-        var pdfs = files.Where(f => f.FileType.Equals(".pdf", StringComparison.OrdinalIgnoreCase)).ToList();
+        var pdfs = files.Where(f => f.FileType.Equals(".pdf", StringComparison.OrdinalIgnoreCase) || Books.IsBookFile(f.Path)).ToList();
         var images = files.Where(f => Imaging.IsImageFile(f.Path)).Select(f => f.Path).ToList();
         var office = files.Where(f => Office.AppFor(f.Path) != null).Select(f => f.Path).ToList();
         foreach (var f in pdfs) await OpenPath(f.Path);
         if (images.Count > 0) await Tools.ImagesToPdf(images);
         if (office.Count > 0) await Tools.OfficeToPdf(office);
-        if (pdfs.Count + images.Count + office.Count < items.Count) Toast("Some of those files aren't PDFs, images or Office documents, so they were left out.");
+        if (pdfs.Count + images.Count + office.Count < items.Count) Toast("Some of those files aren't PDFs, eBooks, comics, images or Office documents, so they were left out.");
     }
 
     // ---------- Search (Ctrl K) ----------

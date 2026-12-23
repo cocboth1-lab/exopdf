@@ -484,8 +484,81 @@ internal static class SelfTest
             }
         });
 
+        await BooksChecks(dir, Step, Check);
+
         log.AppendLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
         await File.WriteAllTextAsync(Path.Combine(dir, "selftest.txt"), log.ToString());
         return fails == 0 ? 0 : 1;
+    }
+
+    /// eBook and comic checks; also run on their own with "--selftest-books folder".
+    public static async Task<int> RunBooks(string dir)
+    {
+        var log = new StringBuilder();
+        int fails = 0;
+        void Check(string name, bool ok, string detail = "")
+        {
+            log.AppendLine($"{(ok ? "PASS" : "FAIL")}  {name}{(detail.Length > 0 ? "  -- " + detail : "")}");
+            if (!ok) fails++;
+        }
+        async Task Step(string name, Func<Task> f)
+        {
+            try { await f(); }
+            catch (Exception ex) { Check(name, false, ex.GetType().Name + ": " + ex.Message); }
+        }
+        await BooksChecks(dir, Step, Check);
+        log.AppendLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
+        await File.WriteAllTextAsync(Path.Combine(dir, "selftest-books.txt"), log.ToString());
+        return fails == 0 ? 0 : 1;
+    }
+
+    private static async Task BooksChecks(string dir, Func<string, Func<Task>, Task> Step, Action<string, bool, string> check)
+    {
+        void Check(string name, bool ok, string detail = "") => check(name, ok, detail);
+        await Step("ebooks and comics", async () =>
+        {
+            // A 2x3 red PNG, as small as a valid page picture gets.
+            byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEklEQVR4nGP4z8DAwMDAwMAAABH0Af/Z9D2QAAAAAElFTkSuQmCC");
+            byte[] Zip(params (string Name, byte[] Data)[] files)
+            {
+                using var ms = new MemoryStream();
+                using (var z = new ZipArchive(ms, ZipArchiveMode.Create, true))
+                    foreach (var (n, d) in files) { using var e = z.CreateEntry(n).Open(); e.Write(d); }
+                return ms.ToArray();
+            }
+            Check("natural page order", new[] { "p10.png", "p2.png", "p1.png" }.OrderBy(x => x, Books.Natural).SequenceEqual(new[] { "p1.png", "p2.png", "p10.png" }));
+            string cbz = Path.Combine(dir, "comic.cbz");
+            await File.WriteAllBytesAsync(cbz, Zip(("10.png", png), ("2.png", png), ("notes.txt", [1]), ("__MACOSX/._2.png", png), ("1.png", png)));
+            Check("comic detected", Books.Detect(cbz) == BookFormat.Comic);
+            using (var c = ComicBook.Open(cbz))
+            {
+                Check("comic pages in order", c.Pages.SequenceEqual(new[] { "1.png", "2.png", "10.png" }), string.Join(",", c.Pages));
+                var pdf = await Books.ComicToPdfAsync(c);
+                using var d = PdfDoc.FromBytes(pdf, "comic.pdf");
+                Check("comic to pdf", d.PageCount == 3, $"{d.PageCount} pages");
+            }
+            string opf = "<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>The Harbour</dc:title><dc:creator>A. Writer</dc:creator></metadata>"
+                + "<manifest><item id=\"c2\" href=\"text/two.xhtml\" media-type=\"application/xhtml+xml\"/><item id=\"c1\" href=\"text/one.xhtml\" media-type=\"application/xhtml+xml\"/><item id=\"p\" href=\"img/a b.png\" media-type=\"image/png\"/></manifest>"
+                + "<spine><itemref idref=\"c1\"/><itemref idref=\"c2\"/></spine></package>";
+            string epub = Path.Combine(dir, "book.epub");
+            await File.WriteAllBytesAsync(epub, Zip(
+                ("mimetype", Encoding.ASCII.GetBytes("application/epub+zip")),
+                ("META-INF/container.xml", Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?><container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"OEBPS/content.opf\"/></rootfiles></container>")),
+                ("OEBPS/content.opf", Encoding.UTF8.GetBytes(opf)),
+                ("OEBPS/text/one.xhtml", Encoding.UTF8.GetBytes("<html><head><title>t</title></head><body><h1>Chapter One</h1><p>First words.</p><script>alert(1)</script></body></html>")),
+                ("OEBPS/text/two.xhtml", Encoding.UTF8.GetBytes("<html><body><h1>Chapter Two</h1><img src=\"../img/a%20b.png\"/></body></html>")),
+                ("OEBPS/img/a b.png", png)));
+            Check("epub detected", Books.Detect(epub) == BookFormat.Epub);
+            using (var b = EpubBook.Open(epub))
+            {
+                Check("epub title and author", b.Title == "The Harbour" && b.Author == "A. Writer");
+                Check("epub spine order", b.Chapters.SequenceEqual(new[] { "OEBPS/text/one.xhtml", "OEBPS/text/two.xhtml" }), string.Join(",", b.Chapters));
+                string page = b.WriteReadingPage(Path.Combine(dir, "book-unpacked"));
+                string html = await File.ReadAllTextAsync(page);
+                Check("epub reading page", html.Contains("Chapter One") && html.Contains("Chapter Two") && !html.Contains("alert(1)")
+                    && html.Contains("src=\"OEBPS/img/a%20b.png\"") && File.Exists(Path.Combine(dir, "book-unpacked", "OEBPS", "img", "a b.png")));
+            }
+        });
+
     }
 }

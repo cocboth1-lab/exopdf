@@ -204,6 +204,9 @@ internal static class Setup
 
     /// Lists ExoPdf under "Open with" and in Settings > Default apps. Windows doesn't let apps make themselves the
     /// default; the person picks it there.
+    const string BookProgId = "ExoPdf.Book";
+    static readonly string[] BookExtensions = [".epub", ".cbz", ".cbr", ".cb7", ".cbt"];
+
     static void RegisterOpenWith(string exe)
     {
         string open = $"\"{exe}\" \"%1\"";
@@ -216,10 +219,21 @@ internal static class Setup
         }
         using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.pdf\OpenWithProgids"))
             k.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
+        // eBooks and comics open in ExoPdf's reader.
+        using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + BookProgId))
+        {
+            k.SetValue("", "eBook or comic");
+            k.SetValue("FriendlyTypeName", "eBook or comic");
+            using (var i = k.CreateSubKey("DefaultIcon")) i.SetValue("", exe + ",0");
+            using (var c = k.CreateSubKey(@"shell\open\command")) c.SetValue("", open);
+        }
+        foreach (var ext in BookExtensions)
+            using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids"))
+                k.SetValue(BookProgId, Array.Empty<byte>(), RegistryValueKind.None);
         using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Applications\" + AppExe))
         {
             k.SetValue("FriendlyAppName", "ExoPdf");
-            using (var s = k.CreateSubKey("SupportedTypes")) s.SetValue(".pdf", "");
+            using (var s = k.CreateSubKey("SupportedTypes")) { s.SetValue(".pdf", ""); foreach (var ext in BookExtensions) s.SetValue(ext, ""); }
             using (var c = k.CreateSubKey(@"shell\open\command")) c.SetValue("", open);
         }
         using (var k = Registry.CurrentUser.CreateSubKey(CapabilitiesKey))
@@ -227,7 +241,7 @@ internal static class Setup
             k.SetValue("ApplicationName", "ExoPdf");
             k.SetValue("ApplicationDescription", "Edit, sign and organise PDFs.");
             k.SetValue("ApplicationIcon", exe + ",0");
-            using (var f = k.CreateSubKey("FileAssociations")) f.SetValue(".pdf", ProgId);
+            using (var f = k.CreateSubKey("FileAssociations")) { f.SetValue(".pdf", ProgId); foreach (var ext in BookExtensions) f.SetValue(ext, BookProgId); }
         }
         using (var k = Registry.CurrentUser.CreateSubKey(@"Software\RegisteredApplications"))
             k.SetValue("ExoPdf", CapabilitiesKey);
@@ -237,6 +251,9 @@ internal static class Setup
     {
         var cu = Registry.CurrentUser;
         cu.DeleteSubKeyTree(@"Software\Classes\" + ProgId, false);
+        cu.DeleteSubKeyTree(@"Software\Classes\" + BookProgId, false);
+        foreach (var ext in BookExtensions)
+            using (var k = cu.OpenSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids", writable: true)) k?.DeleteValue(BookProgId, false);
         cu.DeleteSubKeyTree(@"Software\Classes\Applications\" + AppExe, false);
         cu.DeleteSubKeyTree(@"Software\ExoPdf", false);
         using (var k = cu.OpenSubKey(@"Software\Classes\.pdf\OpenWithProgids", writable: true)) k?.DeleteValue(ProgId, false);

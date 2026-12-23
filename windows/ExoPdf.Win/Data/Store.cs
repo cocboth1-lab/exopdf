@@ -29,6 +29,8 @@ public sealed class State
     public List<SavedSign> Signs { get; set; } = [];
     /// Stamps the person made: words and a colour, or a small picture (JPEG, base64).
     public List<SavedStamp> Stamps { get; set; } = [];
+    /// eBook text size, in pixels.
+    public double BookTextSize { get; set; } = 18;
 }
 
 public sealed class SavedStamp

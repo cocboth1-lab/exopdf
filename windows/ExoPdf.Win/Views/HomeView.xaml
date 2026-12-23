@@ -139,7 +139,7 @@
                             <TextBlock x:Name="AboutVersion" FontSize="13.5" Foreground="{ThemeResource Text}" />
                             <TextBlock Text="Made by Shanif." FontSize="13.5" Foreground="{ThemeResource Text2}" />
                             <TextBlock FontSize="12.5" Foreground="{ThemeResource Mist}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Text="Built with free and open software: PDFium (Apache 2.0 and BSD), PDFsharp (MIT), Schibsted Grotesk (SIL Open Font License), Phosphor Icons (MIT) and the Windows App SDK (MIT). Licence texts are in the Assets\Licenses folder next to the app." />
+                                       Text="Built with free and open software: PDFium (Apache 2.0 and BSD), PDFsharp (MIT), SharpCompress (MIT), Schibsted Grotesk (SIL Open Font License), Phosphor Icons (MIT) and the Windows App SDK (MIT). Licence texts are in the Assets\Licenses folder next to the app." />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

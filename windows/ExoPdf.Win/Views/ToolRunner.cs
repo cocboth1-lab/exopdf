@@ -115,6 +115,14 @@ public sealed class ToolRunner(MainWindow host)
         await Write(target, bytes, true);
     });
 
+    /// Opens the book in its reader and asks where to save the PDF straight away.
+    public Task BookToPdf() => Guard("eBook or comic to PDF", async () =>
+    {
+        var files = await PickFiles(false, Books.Extensions);
+        if (files.Count == 0) return;
+        new BookWindow(host, files[0], convertNow: true).Activate();
+    });
+
     public async Task<List<Dialogs.MergeItem>> MergeItems(IEnumerable<string> paths)
     {
         var list = new List<Dialogs.MergeItem>();
@@ -324,6 +332,7 @@ public sealed class ToolRunner(MainWindow host)
         "split" => Split(),
         "compress" => Compress(),
         "images" => ImagesToPdf(),
+        "book" => BookToPdf(),
         "word" => ToOffice(false),
         "excel" => ToOffice(true),
         "text" => ToText(),
