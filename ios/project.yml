@@ -8,7 +8,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "0.1.1"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: 756DUGS569
     SWIFT_VERSION: "5.0"
@@ -65,3 +65,29 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes:
               - com.adobe.pdf
+          - CFBundleTypeName: eBook or comic
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - org.idpf.epub-container
+              - com.exopdf.cbz
+              - com.exopdf.cbr
+              - com.exopdf.cb7
+              - com.exopdf.cbt
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.exopdf.cbz
+            UTTypeDescription: Comic book (CBZ)
+            UTTypeConformsTo: [public.data, public.archive]
+            UTTypeTagSpecification: { public.filename-extension: [cbz], public.mime-type: [application/vnd.comicbook+zip] }
+          - UTTypeIdentifier: com.exopdf.cbr
+            UTTypeDescription: Comic book (CBR)
+            UTTypeConformsTo: [public.data, public.archive]
+            UTTypeTagSpecification: { public.filename-extension: [cbr], public.mime-type: [application/vnd.comicbook-rar] }
+          - UTTypeIdentifier: com.exopdf.cb7
+            UTTypeDescription: Comic book (CB7)
+            UTTypeConformsTo: [public.data, public.archive]
+            UTTypeTagSpecification: { public.filename-extension: [cb7] }
+          - UTTypeIdentifier: com.exopdf.cbt
+            UTTypeDescription: Comic book (CBT)
+            UTTypeConformsTo: [public.data, public.archive]
+            UTTypeTagSpecification: { public.filename-extension: [cbt] }

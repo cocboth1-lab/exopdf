@@ -41,6 +41,8 @@ final class Library: ObservableObject {
     /// A password-protected document waiting for its password.
     @Published private(set) var locked: OpenDoc?
     @Published var message: String?
+    /// The eBook or comic shown in the book reader.
+    @Published var book: BookDoc?
 
     private let key = "recents.v1"
     private let maxRecents = 30
@@ -56,6 +58,12 @@ final class Library: ObservableObject {
 
     func open(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
+        // eBooks and comics open in the book reader.
+        if BookFormat.isBookName(url) || (BookFormat.detect(url).map { $0 == .epub || $0 == .comic } ?? false) {
+            remember(url, pages: 0)
+            book = BookDoc(url: url, scoped: scoped)
+            return
+        }
         guard let pdf = PDFDocument(url: url) else {
             if scoped { url.stopAccessingSecurityScopedResource() }
             message = "ExoPdf couldn't open this file. It may not be a PDF, or it may be damaged."
@@ -92,6 +100,11 @@ final class Library: ObservableObject {
     func cancelLocked() {
         if let doc = locked { release(doc) }
         locked = nil
+    }
+
+    func closeBook(_ doc: BookDoc) {
+        if doc.scoped { doc.url.stopAccessingSecurityScopedResource() }
+        if book == doc { book = nil }
     }
 
     func close(_ doc: OpenDoc) {

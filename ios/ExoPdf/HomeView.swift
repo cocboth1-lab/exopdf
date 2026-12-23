@@ -2,6 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct HomeView: View {
+    /// PDFs, EPUBs and comic book archives.
+    static let openTypes: [UTType] = [.pdf, .epub]
+        + ["com.exopdf.cbz", "com.exopdf.cbr", "com.exopdf.cb7", "com.exopdf.cbt"].compactMap { UTType($0) }
     @EnvironmentObject private var library: Library
     @State private var importing = false
     @State private var askPassword = false
@@ -24,7 +27,7 @@ struct HomeView: View {
         }
         .background(Exo.porcelain.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf]) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: Self.openTypes) { result in
             if case .success(let url) = result { library.open(url) }
         }
         .onChange(of: library.locked?.id) { _, id in

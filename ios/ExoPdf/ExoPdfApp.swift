@@ -21,6 +21,9 @@ struct RootView: View {
                 .navigationDestination(item: $library.current) { doc in
                     ReaderView(doc: doc)
                 }
+                .navigationDestination(item: $library.book) { doc in
+                    BookReaderView(doc: doc)
+                }
         }
         .tint(Exo.cobalt)
         .onOpenURL { url in library.open(url) }
