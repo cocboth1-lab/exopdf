@@ -28,7 +28,7 @@
 
 Most free PDF apps let you scribble on top of a page. ExoPdf lets you **tap the words and type**: the original text changes in its own font, paragraphs rewrap, and the file stays a real, searchable PDF. Everything else you'd expect from a full editor is here too: comments, forms, signatures, page tools, and conversions to Word and Excel.
 
-ExoPdf is in **public beta**. Android 0.0.12b · Windows 0.7.0b · iPhone and iPad 0.1.1b.
+ExoPdf is in **public beta**. Android, Windows, iPhone and iPad: 1.0.0b.
 
 ## Download
 
@@ -96,8 +96,13 @@ You can leave the test at any time from the same link.
 - Passwords (AES-256) and permission limits; files with owner limits open read-only until unlocked
 - Windows only: Word, Excel and PowerPoint to PDF through the Microsoft Office already installed
 
+**eBooks and comics**
+- Read EPUB books with adjustable text size, and comic books (CBZ, CBR, CB7, CBT) page by page with zoom
+- Turn any of them into a PDF in one tap: A5 pages for books, one page per picture for comics
+- iPhone and iPad read CBZ and CBT; CBR and CB7 open on Android and Windows
+
 **Comfort**
-- Light and dark appearance, read mode, two pages side by side on wide screens
+- Light, dark and true black appearance, read mode, two pages side by side on wide screens
 - Phones, foldables and tablets, portrait and landscape
 
 ## Privacy

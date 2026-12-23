@@ -10,7 +10,7 @@
   <Identity
     Name="AhmedShanif.ExoPdfPDFEditor"
     Publisher="CN=0FD947A6-712E-4DB3-B270-376AD21E2FFA"
-    Version="0.7.0.0" />
+    Version="1.0.0.0" />
 
   <Properties>
     <DisplayName>ExoPdf: PDF Editor</DisplayName>
