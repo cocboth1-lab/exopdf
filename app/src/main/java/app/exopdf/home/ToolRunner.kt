@@ -1,5 +1,6 @@
 package app.exopdf.home
 
+import app.exopdf.pdf.writeReplacing
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -106,7 +107,7 @@ class ToolRunner(private val ctx: Context, private val scope: CoroutineScope, pr
         when (tool) {
             FileTool.COMPRESS -> {
                 val before = runCatching { read(uri).size.toLong() }.getOrDefault(0L)
-                process("Compressing", "$base-compressed.pdf", { "Compressed from ${formatSize(before)} to ${formatSize(it.size.toLong())}" }) { PdfTools.compress(read(uri)) }
+                process("Compressing", "$base-compressed.pdf", { if (it.size.toLong() >= before) "This file is already as small as it gets, so the original was kept" else "Compressed from ${formatSize(before)} to ${formatSize(it.size.toLong())}" }) { PdfTools.compress(read(uri)) }
             }
             FileTool.PROTECT -> askPassword = true
             FileTool.STRIP -> process("Removing metadata", "$base-clean.pdf") { PdfTools.stripMetadata(read(uri)) }
@@ -202,7 +203,7 @@ class ToolRunner(private val ctx: Context, private val scope: CoroutineScope, pr
         if (uri == null) return
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
-                runCatching { ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("") }.isSuccess
+                runCatching { ctx.writeReplacing(uri, bytes) }.isSuccess
             }
             if (!ok) { message = "Couldn't write to that location"; return@launch }
             message = reportAfterSave ?: "Saved $outputName"

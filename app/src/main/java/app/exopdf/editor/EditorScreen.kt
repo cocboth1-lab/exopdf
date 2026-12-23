@@ -1,5 +1,6 @@
 package app.exopdf.editor
 
+import app.exopdf.pdf.writeReplacing
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -163,7 +164,7 @@ fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit) {
         val b = pendingExport
         pendingExport = null
         if (uri != null && b != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(b) } ?: error("") }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { ctx.writeReplacing(uri, b) }.isSuccess }
             vm.message = if (ok) "Saved ${ctx.displayName(uri)}" else "Couldn't write to that location"
         }
     }
@@ -202,7 +203,7 @@ fun EditorScreen(vm: EditorViewModel, onClose: () -> Unit) {
         val b = extractBytes
         extractBytes = null
         if (uri != null && b != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(b) } }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { ctx.writeReplacing(uri, b) }.isSuccess }
             vm.message = if (ok) "Pages extracted" else "Couldn't write to that location"
         }
     }

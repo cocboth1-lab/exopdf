@@ -311,6 +311,48 @@ object Export {
         return sb.toString()
     }
 
+    /**
+     * Column bands for a page's table: the x-ranges of cells in rows that have two or more cells, merged where
+     * they overlap. Right-aligned numbers end in the same place, so their ranges overlap and form one column.
+     */
+    internal fun columnBands(rows: List<List<Pair<Float, Float>>>): List<Pair<Float, Float>> {
+        val spans = rows.filter { it.size >= 2 }.flatten().sortedBy { it.first }
+        if (spans.isEmpty()) return listOf(0f to 1f)
+        val bands = ArrayList<Pair<Float, Float>>()
+        val tol = 0.004f
+        for ((l, r) in spans) {
+            val last = bands.lastOrNull()
+            if (last != null && l <= last.second + tol) bands[bands.size - 1] = last.first to max(last.second, r)
+            else bands.add(l to r)
+        }
+        return bands
+    }
+
+    /** The band a cell overlaps most; with no overlap, the nearest one. */
+    internal fun columnOf(bands: List<Pair<Float, Float>>, cell: Pair<Float, Float>): Int {
+        var best = 0; var bestOverlap = -1f
+        bands.forEachIndexed { i, (l, r) ->
+            val o = min(r, cell.second) - max(l, cell.first)
+            if (o > bestOverlap) { bestOverlap = o; best = i }
+        }
+        if (bestOverlap > 0f) return best
+        val c = (cell.first + cell.second) / 2
+        return bands.indices.minByOrNull { abs((bands[it].first + bands[it].second) / 2 - c) } ?: 0
+    }
+
+    /** Excel's built-in number format that matches how the number was written: 0, 2 (0.00), 3 (#,##0), 4 (#,##0.00). */
+    internal fun numberFormat(text: String): Int {
+        val t = text.trim()
+        val decimals = t.substringAfter('.', "").count { it.isDigit() }
+        val thousands = ',' in t
+        return when {
+            thousands && decimals == 2 -> 4
+            thousands && decimals == 0 -> 3
+            !thousands && decimals == 2 -> 2
+            else -> 0
+        }
+    }
+
     private fun xlsx(pages: List<PageContent>): ByteArray {
         val sheets = ArrayList<String>()
         for (page in pages) {
@@ -323,25 +365,27 @@ object Export {
                 if (row != null && abs(row.first().third.baseline - c.third.baseline) * g.displayH < max(3f, c.third.sizePt * 0.5f)) row.add(c)
                 else rows.add(mutableListOf(c))
             }
-            // Columns: cluster left edges.
-            val lefts = cells.map { it.second.l }.sorted()
-            val cols = ArrayList<Float>()
-            for (x in lefts) if (cols.isEmpty() || (x - cols.last()) * g.displayW > 14f) cols.add(x)
-            fun colOf(x: Float): Int { var k = 0; for ((i, c) in cols.withIndex()) if (c <= x + 3f / g.displayW) k = i; return k }
+            // Columns: bands from the table rows, so right-aligned amounts stay in one column.
+            val bands = columnBands(rows.map { row -> row.map { it.second.l to it.second.r } })
+            fun colOf(row: List<Triple<String, NRect, TLine>>, c: Triple<String, NRect, TLine>): Int =
+                if (row.size == 1) 0 else columnOf(bands, c.second.l to c.second.r)
+            val cols = bands
             val widths = IntArray(max(1, cols.size)) { 8 }
             val xml = StringBuilder()
             rows.forEachIndexed { ri, row ->
                 val byCol = sortedMapOf<Int, MutableList<Triple<String, NRect, TLine>>>()
-                row.sortedBy { it.second.l }.forEach { byCol.getOrPut(colOf(it.second.l)) { mutableListOf() }.add(it) }
+                row.sortedBy { it.second.l }.forEach { byCol.getOrPut(colOf(row, it)) { mutableListOf() }.add(it) }
                 xml.append("<row r=\"${ri + 1}\">")
                 for ((ci, list) in byCol) {
                     val text = list.joinToString(" ") { it.first }.trim()
                     if (text.isEmpty()) continue
-                    widths[ci] = max(widths[ci], min(60, text.length + 2))
+                    if (row.size > 1) widths[ci] = max(widths[ci], min(60, text.length + 2))
                     val ref = colName(ci) + (ri + 1)
                     val bold = list.first().third.bold
-                    val style = if (bold) " s=\"1\"" else ""
                     val num = numeric(text)
+                    val fmt = if (num != null) numberFormat(text) else 0
+                    val xf = when (fmt) { 2 -> 2; 3 -> 3; 4 -> 4; else -> 0 }.let { if (bold) (if (it == 0) 1 else it + 3) else it }
+                    val style = if (xf != 0) " s=\"$xf\"" else ""
                     if (num != null) xml.append("<c r=\"$ref\"$style><v>${if (num == Math.floor(num) && abs(num) < 1e15) num.toLong().toString() else num.toString()}</v></c>")
                     else xml.append("<c r=\"$ref\" t=\"inlineStr\"$style><is><t xml:space=\"preserve\">${esc(text)}</t></is></c>")
                 }
@@ -360,7 +404,7 @@ object Export {
             types.append("""<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>""")
         }
         wb.append("</sheets></workbook>"); wbRels.append("</Relationships>"); types.append("</Types>")
-        val styles = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>"""
+        val styles = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="2" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs></styleSheet>"""
         return zip(
             "[Content_Types].xml" to types.toString().toByteArray(),
             "_rels/.rels" to """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""".toByteArray(),

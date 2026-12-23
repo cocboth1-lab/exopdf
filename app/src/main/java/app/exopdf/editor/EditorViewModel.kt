@@ -1,5 +1,6 @@
 package app.exopdf.editor
 
+import app.exopdf.pdf.writeReplacing
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -1092,7 +1093,7 @@ class EditorViewModel(
             if (out == null) { busy = null; return@launch }
             val ok = withContext(pdf) {
                 runCatching {
-                    ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(out) } ?: error("no stream")
+                    ctx.writeReplacing(uri, out)
                 }.isSuccess
             }
             busy = null
@@ -1117,7 +1118,7 @@ class EditorViewModel(
                 val baked = bakedBytes() ?: return@launch
                 val out = runCatching { app.exopdf.pdf.Export.build(ctx, baked, format) { busy = it } }
                     .onFailure { message = "${format.label} export failed: ${it.message ?: it.javaClass.simpleName}" }.getOrNull() ?: return@launch
-                val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(out) } ?: error("") }.isSuccess }
+                val ok = withContext(Dispatchers.IO) { runCatching { ctx.writeReplacing(uri, out) }.isSuccess }
                 if (!ok) { message = "Couldn't write to that location"; return@launch }
                 message = "Exported to ${format.label}"
                 onSaved()

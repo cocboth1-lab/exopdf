@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 "light" -> false
                 else -> androidx.compose.foundation.isSystemInDarkTheme()
             }
-            ExoTheme(dark) { AppRoot(appVm) }
+            ExoTheme(dark, amoled = dark && store.amoled) { AppRoot(appVm) }
         }
     }
 

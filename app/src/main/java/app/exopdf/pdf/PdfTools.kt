@@ -1,5 +1,6 @@
 package app.exopdf.pdf
 
+import com.tom_roush.pdfbox.cos.COSBase
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -73,6 +74,12 @@ data class Permissions(
 /** A password to open the file (optional) and limits that only the owner password lifts. */
 data class Protection(val openPassword: String?, val ownerPassword: String, val perms: Permissions)
 
+/** What compression needs to know about an embedded picture. */
+data class ImageFacts(
+    val width: Int, val height: Int, val bits: Int,
+    val hasSoftMask: Boolean, val hasMask: Boolean, val stencil: Boolean, val streamBytes: Long,
+)
+
 data class FieldInfo(val name: String, val kind: String, val value: String, val options: List<String>, val readOnly: Boolean)
 
 object PdfTools {
@@ -101,24 +108,57 @@ object PdfTools {
         d.toBytes()
     }
 
-    /** Re-encodes large images as JPEG at [quality] and at most [maxSide] pixels. */
-    fun compress(bytes: ByteArray, quality: Float = 0.6f, maxSide: Int = 1600): ByteArray = PDDocument.load(bytes).use { d ->
-        for (page in d.pages) {
-            val res = page.resources ?: continue
-            for (name in res.xObjectNames.toList()) {
-                val x = runCatching { res.getXObject(name) }.getOrNull() as? PDImageXObject ?: continue
-                if (x.width * x.height < 300 * 300) continue
-                val bmp = runCatching { x.image }.getOrNull() ?: continue
-                val s = max(bmp.width, bmp.height)
-                val scaled = if (s > maxSide) {
-                    val k = maxSide.toFloat() / s
-                    Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt(), (bmp.height * k).toInt(), true)
-                } else bmp
-                val opaque = if (scaled.hasAlpha()) scaled.copy(Bitmap.Config.RGB_565, false) else scaled
-                res.put(name, JPEGFactory.createFromImage(d, opaque, quality))
+    /** Whether re-encoding this image as a JPEG is likely to shrink it without breaking it. */
+    fun worthReencoding(f: ImageFacts): Boolean {
+        if (f.hasSoftMask || f.hasMask || f.stencil) return false   // transparency would be lost
+        if (f.bits < 8) return false                                // 1-bit scans are already tiny
+        val pixels = f.width.toLong() * f.height
+        if (pixels < 300L * 300) return false
+        return f.streamBytes.toDouble() / pixels > 0.15             // leaner than this is a good JPEG already
+    }
+
+    /** [after] only if it really is smaller. */
+    fun smaller(before: ByteArray, after: ByteArray): ByteArray = if (after.size < before.size) after else before
+
+    /**
+     * Re-encodes large opaque images as JPEG at [quality] and at most [maxSide] pixels. Images with
+     * transparency are left alone, a picture used on many pages is converted once, a converted image is
+     * kept only if it's smaller, and the original file comes back if the result isn't smaller overall.
+     */
+    fun compress(bytes: ByteArray, quality: Float = 0.6f, maxSide: Int = 1600): ByteArray {
+        val out = PDDocument.load(bytes).use { d ->
+            val done = HashMap<COSBase, PDImageXObject>()
+            for (page in d.pages) {
+                val res = page.resources ?: continue
+                for (name in res.xObjectNames.toList()) {
+                    val x = runCatching { res.getXObject(name) }.getOrNull() as? PDImageXObject ?: continue
+                    val key = x.cosObject
+                    val seen = done[key]
+                    if (seen != null) { res.put(name, seen); continue }
+                    val facts = ImageFacts(
+                        x.width, x.height, x.bitsPerComponent,
+                        hasSoftMask = x.cosObject.containsKey(COSName.SMASK),
+                        hasMask = x.cosObject.containsKey(COSName.MASK),
+                        stencil = x.isStencil,
+                        streamBytes = x.cosObject.length,
+                    )
+                    if (!worthReencoding(facts)) continue
+                    val bmp = runCatching { x.image }.getOrNull() ?: continue
+                    if (bmp.hasAlpha()) continue
+                    val s = max(bmp.width, bmp.height)
+                    val scaled = if (s > maxSide) {
+                        val k = maxSide.toFloat() / s
+                        Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt(), (bmp.height * k).toInt(), true)
+                    } else bmp
+                    val jpeg = runCatching { JPEGFactory.createFromImage(d, scaled, quality) }.getOrNull() ?: continue
+                    if (jpeg.cosObject.length >= facts.streamBytes) continue
+                    done[key] = jpeg
+                    res.put(name, jpeg)
+                }
             }
+            d.toBytes()
         }
-        d.toBytes()
+        return smaller(bytes, out)
     }
 
     fun protect(bytes: ByteArray, password: String): ByteArray = PDDocument.load(bytes).use { d ->

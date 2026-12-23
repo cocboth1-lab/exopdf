@@ -27,37 +27,42 @@ object Exo {
     /** True when the app is showing the Night palette. Snapshot state, so screens redraw on change. */
     var dark by androidx.compose.runtime.mutableStateOf(false)
 
+    /** True black backgrounds on top of the Night palette (AMOLED screens). Text and accents don't change. */
+    var amoled by androidx.compose.runtime.mutableStateOf(false)
+
     private fun pick(light: Long, night: Long) = Color(if (dark) night else light)
+    /** A background token: pure or near black when [amoled] is on. */
+    private fun bg(light: Long, night: Long, black: Long) = Color(if (!dark) light else if (amoled) black else night)
 
     // Library
-    val Porcelain get() = pick(0xFFEEF1F6, 0xFF151925)
-    val Paper get() = pick(0xFFFFFFFF, 0xFF1F2537)
-    val Raise get() = pick(0xFFFFFFFF, 0xFF283048)
+    val Porcelain get() = bg(0xFFEEF1F6, 0xFF151925, 0xFF000000)
+    val Paper get() = bg(0xFFFFFFFF, 0xFF1F2537, 0xFF0F1014)
+    val Raise get() = bg(0xFFFFFFFF, 0xFF283048, 0xFF181A20)
     val Ink get() = pick(0xFF1B2236, 0xFFE6E9F2)
     /** Content on an Ink-filled surface (selected chips, the Open button). */
-    val OnInk get() = pick(0xFFFFFFFF, 0xFF151925)
+    val OnInk get() = bg(0xFFFFFFFF, 0xFF151925, 0xFF000000)
     val Ink2 get() = pick(0xFF4A536B, 0xFFB3BAD0)
     val Mist get() = pick(0xFF8A93AB, 0xFF8790AB)
-    val Line get() = pick(0xFFDCE1EA, 0xFF2D3550)
+    val Line get() = bg(0xFFDCE1EA, 0xFF2D3550, 0xFF22252E)
     val Cobalt get() = pick(0xFF3346F0, 0xFF4F5EFF)
     val CobaltSoft get() = pick(0xFFE3E7FF, 0xFF283066)
     val WarnBg get() = pick(0xFFFFF6D6, 0xFF3A3317)
     val WarnText get() = pick(0xFF5C4A00, 0xFFF2DD8A)
 
     // Workbench (editor)
-    val Bench get() = pick(0xFFE2E6EE, 0xFF262C3F)
+    val Bench get() = bg(0xFFE2E6EE, 0xFF262C3F, 0xFF000000)
     /** Top bar and mode tabs. */
-    val BenchBar get() = pick(0xFFFFFFFF, 0xFF262C3F)
-    val Bench2 get() = pick(0xFFF4F6FA, 0xFF31384E)
-    val Bench3 get() = pick(0xFFE3E7FF, 0xFF3E4660)
+    val BenchBar get() = bg(0xFFFFFFFF, 0xFF262C3F, 0xFF000000)
+    val Bench2 get() = bg(0xFFF4F6FA, 0xFF31384E, 0xFF14161C)
+    val Bench3 get() = bg(0xFFE3E7FF, 0xFF3E4660, 0xFF20243A)
     /** Text/icon on a [Bench3] (selected) control. */
     val BenchOn get() = pick(0xFF3346F0, 0xFFFFFFFF)
-    val BenchRail get() = pick(0xFFFFFFFF, 0xFF1E2333)
+    val BenchRail get() = bg(0xFFFFFFFF, 0xFF1E2333, 0xFF000000)
     val BenchText get() = pick(0xFF1B2236, 0xFFE6E9F2)
     val BenchMuted get() = pick(0xFF6B7590, 0xFF9AA3BC)
-    val BenchLine get() = pick(0xFFDCE1EA, 0xFF353C52)
-    val BenchGlow get() = pick(0xFFEDF0F6, 0xFF2C3247)
-    val Hud get() = pick(0xEBFFFFFF, 0xB30E1017)
+    val BenchLine get() = bg(0xFFDCE1EA, 0xFF353C52, 0xFF22252E)
+    val BenchGlow get() = bg(0xFFEDF0F6, 0xFF2C3247, 0xFF08090B)
+    val Hud get() = bg(0xEBFFFFFF, 0xB30E1017, 0xCC000000)
 
     // The same in both modes
     /** Floating toolbars and pills: always dark so they stand out against the page. */
@@ -89,8 +94,9 @@ object ExoType {
 }
 
 @Composable
-fun ExoTheme(dark: Boolean, content: @Composable () -> Unit) {
+fun ExoTheme(dark: Boolean, amoled: Boolean = false, content: @Composable () -> Unit) {
     if (Exo.dark != dark) Exo.dark = dark
+    if (Exo.amoled != amoled) Exo.amoled = amoled
     val scheme = if (dark) androidx.compose.material3.darkColorScheme(
         primary = Exo.Cobalt, onPrimary = Color.White, primaryContainer = Exo.CobaltSoft, secondary = Exo.Ink,
         background = Exo.Porcelain, surface = Exo.Paper, onSurface = Exo.Ink, onBackground = Exo.Ink,

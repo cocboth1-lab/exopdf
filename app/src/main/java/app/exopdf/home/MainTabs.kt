@@ -446,10 +446,10 @@ private data class ToolItem(val label: String, @DrawableRes val icon: Int, val t
 private fun ToolsScreen(runner: ToolRunner) {
     val groups = listOf(
         "Convert" to listOf(
-            ToolItem("To Word", Ph.fileDoc, FileTool.TO_WORD),
-            ToolItem("To Excel", Ph.fileXls, FileTool.TO_EXCEL),
+            ToolItem("PDF to Word", Ph.fileDoc, FileTool.TO_WORD),
+            ToolItem("PDF to Excel", Ph.fileXls, FileTool.TO_EXCEL),
             ToolItem("Images to PDF", Ph.images, FileTool.IMAGES),
-            ToolItem("To images", Ph.image, FileTool.TO_IMAGES),
+            ToolItem("PDF to images", Ph.image, FileTool.TO_IMAGES),
             ToolItem("Merge", Ph.stack, FileTool.MERGE),
             ToolItem("Compress", Ph.arrowsIn, FileTool.COMPRESS),
         ),
@@ -569,6 +569,16 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             Text("Documents always show on white paper.", style = ExoType.small, color = Exo.Mist)
             Spacer(Modifier.height(10.dp))
             AppearancePicker(store.appearance, store::updateAppearance)
+            if (Exo.dark) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("True black", style = ExoType.bodyStrong, color = Exo.Ink)
+                        Text("Black backgrounds for AMOLED screens. Pages stay on their paper.", style = ExoType.small, color = Exo.Mist)
+                    }
+                    Switch(store.amoled, store::updateAmoled, colors = SwitchDefaults.colors(checkedTrackColor = Exo.Cobalt))
+                }
+            }
             HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Exo.Line)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

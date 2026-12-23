@@ -32,6 +32,9 @@ class Store(private val ctx: Context) {
     var penOnly by mutableStateOf(prefs.getBoolean("penOnly", false))
     /** "system", "light" or "dark". */
     var appearance by mutableStateOf(prefs.getString("appearance", "system") ?: "system")
+    /** True black backgrounds when Dark is showing (AMOLED screens). */
+    var amoled by mutableStateOf(prefs.getBoolean("amoled", false))
+        private set
     /** Read the text on scanned pages automatically when they are opened in Edit content. */
     var autoOcr by mutableStateOf(prefs.getBoolean("autoOcr", true))
         private set
@@ -98,6 +101,11 @@ class Store(private val ctx: Context) {
     fun updateAppearance(v: String) {
         appearance = v
         prefs.edit().putString("appearance", v).apply()
+    }
+
+    fun updateAmoled(v: Boolean) {
+        amoled = v
+        prefs.edit().putBoolean("amoled", v).apply()
     }
 
     fun updatePenOnly(v: Boolean) {
