@@ -401,6 +401,37 @@ final class EditorModel: ObservableObject {
         a.bounds = rect.standardized
     }
 
+    /// Text size of the selected text box, if one is selected.
+    var selectedTextSize: CGFloat? {
+        guard let a = selected, a.type == "FreeText" else { return nil }
+        return a.font?.pointSize ?? textSize
+    }
+
+    /// Makes the selected text box's text bigger or smaller. The box keeps its width and
+    /// grows downwards when the text no longer fits, so nothing gets cut off.
+    func stepSelectedTextSize(by step: CGFloat) {
+        guard let a = selected, a.type == "FreeText" else { return }
+        let old = a.font ?? .systemFont(ofSize: textSize)
+        let size = min(96, max(6, (old.pointSize + step).rounded()))
+        guard size != old.pointSize else { return }
+        checkpoint()
+        objectWillChange.send() // the size shown in the bar
+        let font = old.withSize(size)
+        a.font = font
+        let text = (a.contents ?? "") as NSString
+        let needed = text.boundingRect(
+            with: CGSize(width: max(10, a.bounds.width - 10), height: 10_000),
+            options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height + 8
+        if needed > a.bounds.height {
+            // Page space has y going up: keep the top edge where it is.
+            var r = a.bounds
+            r.origin.y = r.maxY - ceil(needed)
+            r.size.height = ceil(needed)
+            a.bounds = r
+        }
+        refresh(a)
+    }
+
     /// PDFKit redraws an annotation reliably when it's put back on its page.
     func refresh(_ a: PDFAnnotation) {
         if let page = a.page { page.removeAnnotation(a); page.addAnnotation(a) }

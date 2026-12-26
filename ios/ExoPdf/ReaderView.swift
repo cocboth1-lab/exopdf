@@ -232,7 +232,19 @@ struct ReaderView: View {
             }
         } else if let selected = model.selected {
             bar {
-                Text(kindName(selected)).font(ExoType.label).foregroundStyle(.white.opacity(0.8))
+                if selected.type == "FreeText" {
+                    // Text size: the box keeps its size, these change the text inside it.
+                    Button { model.stepSelectedTextSize(by: -2) } label: { Image(systemName: "textformat.size.smaller") }
+                        .accessibilityLabel("Smaller text")
+                    Text("\(Int(model.selectedTextSize ?? 14))")
+                        .font(ExoType.small).monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(minWidth: 22)
+                    Button { model.stepSelectedTextSize(by: 2) } label: { Image(systemName: "textformat.size.larger") }
+                        .accessibilityLabel("Bigger text")
+                } else {
+                    Text(kindName(selected)).font(ExoType.label).foregroundStyle(.white.opacity(0.8))
+                }
                 Spacer(minLength: 8)
                 if selected.type == "FreeText" || selected.type == "Text" {
                     Button("Edit") { editingNote = selected.contents ?? "" }.foregroundStyle(.white)
